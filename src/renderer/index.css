@@ -19,6 +19,7 @@
 @theme inline {
 	--color-line: var(--line);
 	--color-well: var(--well);
+	--color-primary-text: var(--primary-text);
 	--color-muted: color-mix(in oklab, var(--color-base-content) 66%, transparent);
 	--font-sans: Inter, "Segoe UI", Tahoma, sans-serif;
 	--font-brand: balooTamma, "Segoe UI", Tahoma, sans-serif;

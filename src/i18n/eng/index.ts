@@ -84,6 +84,7 @@ const eng: Translation = {
 		all: 'All',
 		switchServer: 'Switch server',
 		notActive: 'Not active',
+		activeServer: 'Active: {name:string}',
 		secondAddress: 'Second address',
 		publicServer: 'Public DNS server',
 		unknownName: 'Unknown',

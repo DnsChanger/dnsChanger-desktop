@@ -84,6 +84,7 @@ const ru: Translation = {
 		all: 'Все',
 		switchServer: 'Сменить сервер',
 		notActive: 'Не активен',
+		activeServer: 'Активен: {name}',
 		secondAddress: 'Второй адрес',
 		publicServer: 'Публичный DNS-сервер',
 		unknownName: 'Неизвестно',

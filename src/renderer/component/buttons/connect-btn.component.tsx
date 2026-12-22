@@ -87,7 +87,7 @@ export function ConnectButtonComponent() {
 						strokeWidth={1.5}
 						className={cn(
 							'animate-spin-slow',
-							!isConnected && 'text-primary'
+							!isConnected && 'text-primary-text'
 						)}
 					/>
 				) : (
@@ -98,7 +98,13 @@ export function ConnectButtonComponent() {
 			<p
 				className={cn(
 					'mt-6 w-42 min-w-42 truncate text-lg font-semibold',
-					loading ? 'text-primary' : isConnected ? 'text-success' : 'text-muted'
+					loading
+						? isConnected
+							? 'text-muted'
+							: 'text-primary-text'
+						: isConnected
+							? 'text-success'
+							: 'text-muted'
 				)}
 			>
 				{statusText}
@@ -108,8 +114,8 @@ export function ConnectButtonComponent() {
 				<p className="mt-1 flex w-42 items-center justify-center gap-1.5 text-xs text-muted">
 					<span className="h-2 w-2 shrink-0 rounded-full bg-success" />
 					<span className="truncate">
-						{LL.pages.home.connected({
-							currentActive: servers.currentActive?.name ?? '',
+						{LL.home.activeServer({
+							name: servers.currentActive?.name ?? '',
 						})}
 					</span>
 				</p>

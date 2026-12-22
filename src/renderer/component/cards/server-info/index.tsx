@@ -176,12 +176,12 @@ export function ServerInfoCardComponent({ loadingCurrentActive }: Prop) {
 					>
 						{ping ? (
 							<>
-								{getPingIcon(ping)}
 								<span dir="ltr">
 									{ping === -1
 										? LL.common.notAvailable()
 										: `${ping} ms`}
 								</span>
+								{getPingIcon(ping)}
 							</>
 						) : (
 							<span className="truncate text-muted">

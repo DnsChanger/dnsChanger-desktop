@@ -84,6 +84,7 @@ const fa: BaseTranslation = {
 		all: 'همه',
 		switchServer: 'تغییر سرور',
 		notActive: 'فعال نیست',
+		activeServer: 'فعال: {name}',
 		secondAddress: 'آدرس دوم',
 		publicServer: 'سرور DNS عمومی',
 		unknownName: 'ناشناخته',

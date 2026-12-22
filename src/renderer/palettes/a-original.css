@@ -17,7 +17,7 @@
 	--color-neutral-content: #e4e4e7;
 	--color-info: #422ad5;
 	--color-info-content: #e0e7ff;
-	--color-success: #008a5e;
+	--color-success: #067a55;
 	--color-success-content: #ffffff;
 	--color-warning: #a86c06;
 	--color-warning-content: #ffffff;
@@ -66,12 +66,13 @@
 :root {
 	--line: #dedede;
 	--well: #f4f6f8;
+	--primary-text: #422ad5;
 	--power-edge-width: 8px;
 	--power-bg: #ffffff;
 	--power-fg: #18181b;
-	--power-edge: #ffffff;
+	--power-edge: #e4e7eb;
 	--power-on-bg: #14b886;
-	--power-on-fg: #ffffff;
+	--power-on-fg: #004c39;
 	--power-on-edge: #d3f1e6;
 }
 
@@ -79,6 +80,7 @@
 	:root {
 		--line: #2f3842;
 		--well: #171b20;
+		--primary-text: #8b89ff;
 		--power-bg: #222830;
 		--power-fg: #eef6fb;
 		--power-edge: #1c2127;
