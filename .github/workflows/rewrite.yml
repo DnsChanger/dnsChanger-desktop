@@ -52,6 +52,9 @@ jobs:
         run: cargo test --manifest-path rust/Cargo.toml
 
       # The two steps below change real DNS. A runner is thrown away afterwards.
+      - name: Windows proxy is used
+        run: cargo test --manifest-path rust/Cargo.toml --release -p dnsc-infrastructure --test system_proxy -- --ignored
+
       - name: DNS round trip
         run: cargo test --manifest-path rust/Cargo.toml -p dnsc-infrastructure --test round_trip -- --ignored
 

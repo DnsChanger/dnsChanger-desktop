@@ -12,8 +12,12 @@ const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 
 const VALUE: &str = "DNS Changer";
 
-/// What Electron called the entry in 2.3.x.
-const LEGACY_VALUE: &str = "com.dnschanger.desktop";
+/// What the Electron releases called the entry: it changed with their app id.
+const LEGACY_VALUES: [&str; 3] = [
+    "com.dnschanger.desktop",
+    "dnschanger",
+    "electron.app.dnschanger",
+];
 
 pub struct Startup {
     key: Vec<u16>,
@@ -51,7 +55,7 @@ impl Startup {
 
     /// Otherwise the old app's entry would outlive the upgrade.
     pub fn remove_legacy(&self) -> Result<(), DnsError> {
-        self.delete(LEGACY_VALUE)
+        LEGACY_VALUES.iter().try_for_each(|name| self.delete(name))
     }
 
     fn delete(&self, name: &str) -> Result<(), DnsError> {

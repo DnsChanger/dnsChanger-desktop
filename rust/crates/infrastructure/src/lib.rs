@@ -3,6 +3,7 @@ mod json_repository;
 mod legacy;
 pub mod log;
 pub mod mock;
+pub mod old_app;
 pub mod probe;
 pub mod update;
 

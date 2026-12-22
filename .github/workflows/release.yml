@@ -3,6 +3,8 @@ on:
   push:
     tags:
       - "v*"
+      # 3.x is the Rust app; this workflow builds Electron.
+      - "!v3*"
   workflow_dispatch:
     inputs:
       version:
@@ -20,6 +22,7 @@ on:
 
 jobs:
   prepare:
+    if: ${{ !startsWith(github.event.inputs.version, 'v3') && !startsWith(github.event.inputs.version, '3') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

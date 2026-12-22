@@ -33,17 +33,21 @@ fn registers_and_removes_the_app() {
             .success()
     };
     let full = format!(r"HKCU\{key}");
-    assert!(reg(&[
-        "add",
-        &full,
-        "/v",
+    let old = [
         "com.dnschanger.desktop",
-        "/d",
-        "old"
-    ]));
+        "dnschanger",
+        "electron.app.dnschanger",
+    ];
+
+    for name in old {
+        assert!(reg(&["add", &full, "/v", name, "/d", "old"]));
+    }
 
     assert_eq!(startup.remove_legacy(), Ok(()));
-    assert!(!reg(&["query", &full, "/v", "com.dnschanger.desktop"]));
+
+    for name in old {
+        assert!(!reg(&["query", &full, "/v", name]), "{name}");
+    }
 
     let _ = std::process::Command::new("reg")
         .args(["delete", &format!(r"HKCU\{key}"), "/f"])
