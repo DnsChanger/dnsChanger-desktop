@@ -25,7 +25,7 @@ Upgraded installs live in `Program Files\DNS Changer 3`.
 
 The test kit for these: `scripts/release/testkit/build.ps1`.
 
-- [ ] The update started from the 2.3.x window itself (download and UAC prompt)
+- [ ] The permission prompt during an in-app update (CI is already elevated)
 - [ ] Windows 10 and 11, a standard account, a reboot
 - [ ] A machine without WebView2, with and without internet
 - [ ] Clicking through the installer by hand
