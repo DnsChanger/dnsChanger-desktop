@@ -8,7 +8,7 @@
 		"publisher": "DNS Changer",
 		"category": "Utility",
 		"shortDescription": "Change your DNS servers",
-		"icon": ["../../../public/icons/icon.png"],
+		"icon": ["linux/icon.png"],
 		"linux": {
 			"deb": { "desktopTemplate": "linux/dnschanger.desktop" },
 			"rpm": { "desktopTemplate": "linux/dnschanger.desktop" }
