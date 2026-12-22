@@ -44,7 +44,7 @@ dpkg -i /new/*.deb || apt-get install -f -y'
 }
 
 echo '== deb without the new libraries: 2.3.14 stays =='
-start debian:11
+start ubuntu:22.04
 inside 'apt-get update -qq && apt-get install -y -qq /old/*.deb >/dev/null'
 seed
 update_deb

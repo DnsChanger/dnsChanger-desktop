@@ -167,7 +167,7 @@ updater reads.
 - **AppImage:** self-contained, so it needs no downloads. The new app must exit at once when
   `APPIMAGE_EXIT_AFTER_INSTALL` is set, or the old app hangs while quitting.
 - **deb:** `dpkg -i` with a missing library, followed by `apt-get install -f`, can **remove** the
-  app when the library cannot be fetched. So a `preinst` script aborts unless `webkit2gtk-4.1` is
+  app when the library cannot be fetched. So a `preinst` script aborts unless `webkit2gtk-4.1`, the Ayatana appindicator library and `ping` are
   already installed. 2.3.14 then stays, and the script turns its auto update off so it does not
   prompt every two hours. Fresh installs through apt are not affected: apt installs dependencies
   first.

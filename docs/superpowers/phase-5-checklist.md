@@ -1,7 +1,7 @@
 # Phase 5 (Linux): checks before release
 
-Run these in virtual machines, never on a development machine. They need the Linux packages,
-which are not built yet (plan, Task 9).
+Run these in virtual machines, never on a development machine. Take the packages from the release,
+or build them with `scripts/release/package.sh`.
 
 ## Machines
 
