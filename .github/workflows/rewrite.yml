@@ -28,7 +28,7 @@ jobs:
           key: rewrite-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock') }}
 
       - name: Install dependencies
-        run: npm ci --force
+        run: npm install --force
 
       - name: Screens format
         run: npx biome format app vite.app.config.ts vitest.app.config.ts
