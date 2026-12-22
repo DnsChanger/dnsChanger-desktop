@@ -24,7 +24,13 @@
     "publish:linux": "vite build && electron-builder --linux -p always",
     "publish:win": "vite build && electron-builder --win -p always",
     "publish:auto": "vite build && electron-builder -p always",
-    "publish:mac": "vite build && electron-builder --mac  -p always"
+    "publish:mac": "vite build && electron-builder --mac  -p always",
+    "app:web:dev": "vite -c vite.app.config.ts",
+    "app:web:build": "vite build -c vite.app.config.ts",
+    "app:dev": "cd rust/crates/app && tauri dev",
+    "app:build": "cd rust/crates/app && tauri build",
+    "app:test": "vitest run -c vite.app.config.ts app",
+    "app:format": "biome format --write app vite.app.config.ts"
   },
   "keywords": [],
   "author": {
@@ -39,6 +45,8 @@
     "@jest/globals": "30.4.1",
     "@tailwindcss/postcss": "4.3.3",
     "@tailwindcss/vite": "4.3.3",
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/cli": "2.13.1",
     "@types/auto-launch": "5.0.5",
     "@types/dotenv": "8.2.3",
     "@types/jest": "30.0.0",
@@ -72,7 +80,8 @@
     "typescript": "7.0.2",
     "vite": "8.1.5",
     "vite-plugin-electron": "1.1.0",
-    "vite-plugin-electron-renderer": "1.0.0"
+    "vite-plugin-electron-renderer": "1.0.0",
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "@tanstack/react-query": "5.101.2",
