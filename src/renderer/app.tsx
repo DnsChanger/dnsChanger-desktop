@@ -88,26 +88,24 @@ export function App() {
 		let theme = localStorage.getItem('theme') || 'dark'
 		if (theme === 'system') theme = getThemeSystem()
 
+		const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
+		const onColorSchemeChange = ({ matches }: MediaQueryListEvent) => {
+			if (theme === 'system') {
+				if (matches) {
+					themeChanger('dark')
+				} else {
+					themeChanger('light')
+				}
+			}
+		}
 		try {
-			window
-				.matchMedia('(prefers-color-scheme: dark)')
-				.addEventListener('change', ({ matches }) => {
-					if (theme === 'system') {
-						if (matches) {
-							themeChanger('dark')
-						} else {
-							themeChanger('light')
-						}
-					}
-				})
+			colorScheme.addEventListener('change', onColorSchemeChange)
 		} catch (e) {}
 
 		themeChanger(theme as any)
 		return () => {
 			try {
-				window
-					.matchMedia('(prefers-color-scheme: dark)')
-					.removeEventListener('change', () => {})
+				colorScheme.removeEventListener('change', onColorSchemeChange)
 			} catch (e) {}
 		}
 	}, [])
