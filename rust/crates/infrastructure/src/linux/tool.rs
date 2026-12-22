@@ -15,6 +15,7 @@ pub trait Tools {
 /// Never `PATH`: these also run as root.
 const FOLDERS: [&str; 4] = ["/usr/bin", "/bin", "/usr/sbin", "/sbin"];
 
+#[derive(Debug, Clone, Copy)]
 pub struct SystemTools;
 
 impl Tools for SystemTools {

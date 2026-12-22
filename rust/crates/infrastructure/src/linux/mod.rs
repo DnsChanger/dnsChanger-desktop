@@ -2,6 +2,7 @@
 //! given, so it also builds, and is tested, on other systems.
 
 pub mod adapters;
+pub mod gateway;
 pub mod nmcli;
 pub mod resolved;
 pub mod state;

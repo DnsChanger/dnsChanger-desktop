@@ -114,6 +114,23 @@ jobs:
       - name: Test
         run: cargo test --manifest-path rust/Cargo.toml
 
+      # Only the two test devices are touched: everything else stays unmanaged.
+      - name: DNS round trip
+        run: |
+          sudo apt-get install -y network-manager
+          printf '[keyfile]\nunmanaged-devices=*,except:interface-name:dnsc0\n' \
+            | sudo tee /etc/NetworkManager/conf.d/90-dnsc-test.conf
+          sudo systemctl restart NetworkManager systemd-resolved
+          sudo nmcli connection add type dummy ifname dnsc0 con-name dnsc0 \
+            ipv4.method manual ipv4.addresses 192.0.2.10/24
+          sudo nmcli connection up dnsc0
+          sudo ip link add dnsc1 type dummy
+          sudo ip addr add 198.51.100.10/24 dev dnsc1
+          sudo ip link set dnsc1 up
+          cargo test --manifest-path rust/Cargo.toml -p dnsc-infrastructure \
+            --config "target.'cfg(unix)'.runner='sudo -E'" \
+            --test linux_round_trip -- --ignored --test-threads=1
+
       - name: Packages
         run: cd rust/crates/app && npx tauri build
 
