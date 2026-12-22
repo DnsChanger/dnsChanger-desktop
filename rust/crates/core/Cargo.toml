@@ -6,3 +6,5 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+thiserror = "2.0.21"
+uuid = { version = "1.29.3", features = ["v4"] }
