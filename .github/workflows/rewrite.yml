@@ -1,16 +1,43 @@
-name: Rust
+# CI for the Rust rewrite. It runs on its own branch only, so `main` and releases are not involved.
+name: Rust rewrite
 
 on:
   push:
-    paths: ['rust/**', '.github/workflows/rust.yml']
-  pull_request:
-    paths: ['rust/**', '.github/workflows/rust.yml']
+    branches: [feat/rust-rewrite]
+
+permissions:
+  contents: read
 
 jobs:
   windows:
     runs-on: windows-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: rewrite-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock') }}
+
+      - name: Install dependencies
+        run: npm ci --force
+
+      - name: Screens format
+        run: npx biome format app vite.app.config.ts vitest.app.config.ts
+
+      - name: Screens tests
+        run: npm run app:test
+
+      - name: Screens build
+        run: npm run app:web:build
 
       - name: Format
         run: cargo fmt --manifest-path rust/Cargo.toml --all --check
@@ -24,6 +51,10 @@ jobs:
       - name: Test
         run: cargo test --manifest-path rust/Cargo.toml
 
+      - name: Release build of the app
+        run: npm run app:build
+
+      # The two steps below change real DNS. A runner is thrown away afterwards.
       - name: DNS round trip
         run: cargo test --manifest-path rust/Cargo.toml -p dnsc-infrastructure --test round_trip -- --ignored
 
@@ -31,6 +62,7 @@ jobs:
         shell: pwsh
         run: |
           cargo build --manifest-path rust/Cargo.toml --release -p dnsc-service
+          if ($LASTEXITCODE) { exit 1 }
           $folder = "$env:ProgramFiles\DNS Changer"
           New-Item -ItemType Directory -Force $folder | Out-Null
           Copy-Item rust/target/release/dnsc-service.exe $folder
@@ -39,5 +71,6 @@ jobs:
           Start-Sleep -Seconds 3
           cargo test --manifest-path rust/Cargo.toml -p dnsc-infrastructure --test service_round_trip -- --ignored
           $result = $LASTEXITCODE
+          Get-Content "$env:SystemRoot\System32\config\systemprofile\AppData\Roaming\com.dnschanger.desktop\logs\app.log" -ErrorAction SilentlyContinue
           & "$folder\dnsc-service.exe" uninstall
           exit $result
