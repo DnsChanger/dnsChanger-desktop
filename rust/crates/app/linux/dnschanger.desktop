@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=DNS Changer
+Comment={{comment}}
+Exec={{exec}}
+Icon={{icon}}
+StartupWMClass={{exec}}
+Categories={{categories}}
+Terminal=false

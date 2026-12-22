@@ -75,6 +75,58 @@ jobs:
           & "$folder\dnsc-service.exe" uninstall
           exit $result
 
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-22.04, ubuntu-22.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: rewrite-${{ matrix.runner }}-${{ hashFiles('rust/Cargo.lock') }}
+
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf rpm
+
+      - name: Install dependencies
+        run: npm install --force
+
+      - name: Format
+        run: cargo fmt --manifest-path rust/Cargo.toml --all --check
+
+      - name: Lint
+        run: cargo clippy --manifest-path rust/Cargo.toml --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --manifest-path rust/Cargo.toml
+
+      - name: Packages
+        run: cd rust/crates/app && npx tauri build
+
+      - name: Package names
+        run: |
+          cd rust/target/release/bundle
+          test "$(dpkg-deb -f deb/*.deb Package)" = dnschanger
+          test "$(rpm -qp --qf '%{NAME}' rpm/*.rpm)" = dnschanger
+          dpkg-deb -c deb/*.deb | tee contents.txt
+          grep -q 'usr/share/applications/dnschanger.desktop' contents.txt
+          grep -q 'usr/bin/dns-changer$' contents.txt
+          ls appimage/*.AppImage
+
   # Builds the real installer and updates 2.3.x with it on a throwaway machine.
   # It is slow, so it runs when the commit message contains [upgrade].
   upgrade:

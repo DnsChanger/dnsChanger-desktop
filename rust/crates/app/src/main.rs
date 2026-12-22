@@ -2,6 +2,7 @@
 
 #[cfg(windows)]
 mod commands;
+#[cfg(windows)]
 mod dto;
 #[cfg(windows)]
 mod platform;
