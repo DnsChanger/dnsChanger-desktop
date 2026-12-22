@@ -1,8 +1,10 @@
-import { IoCloseCircle, IoReload, IoSearch } from 'react-icons/io5'
+import { TbRefresh, TbSearch, TbX } from 'react-icons/tb'
+
+import { useI18nContext } from '../../../i18n/i18n-react'
 import type { Server } from '../../../shared/interfaces/server.interface'
 import { TextInput } from '../input/text-input'
-import { Button } from '../button/button'
 import { BenchmarkDnsButtonComponent } from '../buttons/benchmark-dns-btn.component'
+import { HomeToolButton } from '../buttons/home-tool-btn.component'
 
 export interface ExploreHeaderProps {
 	search: string
@@ -25,18 +27,20 @@ export function ExploreHeaderComponent({
 	filteredServers,
 	totalServersCount,
 }: ExploreHeaderProps) {
+	const { LL } = useI18nContext()
+
 	return (
-		<div className="px-4 py-3 border-b border-base-300 bg-base-100 flex flex-col gap-2 shrink-0 shadow-sm">
-			<div className="flex items-center justify-between gap-2.5">
+		<div className="shrink-0 border-y border-line bg-base-100 px-4 py-3">
+			<div className="flex items-center gap-2">
 				<div className="relative flex-1">
-					<IoSearch
+					<TbSearch
 						size={16}
-						className="absolute -translate-y-1/2 pointer-events-none left-3 top-1/2 text-base-content/40"
+						className="pointer-events-none absolute start-3 top-1/2 z-1 -translate-y-1/2 text-muted"
 					/>
 					<TextInput
 						type="text"
-						className="pl-9 pr-8 bg-base-200 border-base-300 text-sm rounded-xl focus:border-primary"
-						placeholder="Search DNS servers or tags..."
+						className="ps-9 pe-9"
+						placeholder={LL.explore.search()}
 						value={search}
 						onChange={(value) => onSearchChange(value)}
 						disabled={isInitialLoading}
@@ -44,49 +48,44 @@ export function ExploreHeaderComponent({
 					{search && (
 						<button
 							onClick={onClearSearch}
-							className="absolute -translate-y-1/2 right-2.5 top-1/2 text-base-content/40 hover:text-base-content"
-							aria-label="Clear search"
+							className="icon-btn absolute end-1.5 top-1/2 z-1 -translate-y-1/2"
+							aria-label={LL.explore.clearSearch()}
 						>
-							<IoCloseCircle size={16} />
+							<TbX size={16} />
 						</button>
 					)}
 				</div>
 
-				<Button
-					size="sm"
-					className="btn-ghost rounded-xl text-base-content/70 hover:text-base-content"
-					loading={isInitialLoading || isBackgroundRefreshing}
-					onClick={onReload}
-				>
-					<IoReload size={18} />
-				</Button>
+				<HomeToolButton label={LL.common.refresh()} onClick={onReload}>
+					<TbRefresh
+						size={17}
+						className={
+							isInitialLoading || isBackgroundRefreshing
+								? 'animate-spin-slow'
+								: ''
+						}
+					/>
+				</HomeToolButton>
 
-				<BenchmarkDnsButtonComponent
-					servers={filteredServers}
-					className="bg-transparent shadow-none border-0"
-				/>
+				<BenchmarkDnsButtonComponent servers={filteredServers} />
 			</div>
 
-			<div className="flex items-center justify-between text-xs text-base-content/60 px-1">
-				<span className="flex items-center gap-2">
-					{isInitialLoading ? (
-						<span className="h-4 w-36 skeleton rounded bg-base-200" />
-					) : (
-						<>
-							<span className="font-medium text-base-content/80">
-								{filteredServers.length}
-							</span>{' '}
-							DNS Servers Available
-							{isBackgroundRefreshing && (
-								<span className="ml-1 text-[11px] animate-pulse text-primary font-medium">
-									Updating...
-								</span>
-							)}
-						</>
-					)}
-				</span>
+			<div className="mt-2 flex h-4 items-center justify-between px-1 text-xs text-muted">
+				{isInitialLoading ? (
+					<span className="skeleton h-3 w-36 bg-base-200" />
+				) : (
+					<span className="flex items-center gap-1">
+						<span className="font-semibold text-base-content">
+							{filteredServers.length}
+						</span>
+						{search && LL.explore.filteredFrom({ total: totalServersCount })}{' '}
+						{LL.explore.available()}
+					</span>
+				)}
 
-				{search && <span>Filtered from {totalServersCount}</span>}
+				{isBackgroundRefreshing && (
+					<span className="text-primary">{LL.explore.updating()}</span>
+				)}
 			</div>
 		</div>
 	)

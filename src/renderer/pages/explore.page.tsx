@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { IoAlertCircleOutline } from 'react-icons/io5'
+import { TbAlertCircle } from 'react-icons/tb'
 
+import { useI18nContext } from '../../i18n/i18n-react'
 import type { Server } from '../../shared/interfaces/server.interface'
 import { useGetDnsList } from '../hook/fetch-dns'
 import { ExploreHeaderComponent } from '../component/explore/explore-header.component'
@@ -13,6 +14,7 @@ const PING_CACHE_TTL = 60 * 1000
 type PingCacheEntry = { ping: number; timestamp: number }
 
 export function ExplorePage() {
+	const { LL } = useI18nContext()
 	const [servers, setServers] = useState<Server[]>([])
 	const [installedServers, setInstalledServers] = useState<Server[]>([])
 	const [search, setSearch] = useState('')
@@ -86,7 +88,7 @@ export function ExplorePage() {
 				await updateServers(list, requestId, force)
 			} catch {
 				if (requestId === requestIdRef.current) {
-					setLoadError('Failed to retrieve the list of installed servers.')
+					setLoadError(LL.explore.installedFailed())
 				}
 			}
 		},
@@ -137,7 +139,7 @@ export function ExplorePage() {
 	}, [servers, search])
 
 	return (
-		<div className="w-full h-full bg-base-300 flex flex-col overflow-hidden">
+		<div className="flex h-full w-full flex-col overflow-hidden">
 			<ExploreHeaderComponent
 				search={search}
 				onSearchChange={setSearch}
@@ -150,39 +152,23 @@ export function ExplorePage() {
 			/>
 
 			{/* Server List Container */}
-			<div className="flex-1 px-4 py-3 overflow-y-auto">
-				<div className="flex flex-col gap-2.5 max-w-3xl mx-auto pb-24">
+			<div className="flex-1 overflow-y-auto px-4 py-3">
+				<div className="mx-auto flex max-w-3xl flex-col gap-2">
 					{loadError && !isInitialLoading && (
-						<div className="flex items-center justify-between gap-3 p-3 text-sm border rounded-2xl border-error/30 bg-error/10 text-error">
-							<div className="flex items-center gap-2">
-								<IoAlertCircleOutline size={18} className="shrink-0" />
-								<span>{loadError}</span>
-							</div>
-							<button
-								onClick={() =>
-									fetchedDnsList &&
-									fetchCurrentDnsList(fetchedDnsList, true)
-								}
-								className="font-medium underline whitespace-nowrap"
-							>
-								Retry
-							</button>
-						</div>
+						<LoadError
+							message={loadError}
+							onRetry={() =>
+								fetchedDnsList &&
+								fetchCurrentDnsList(fetchedDnsList, true)
+							}
+						/>
 					)}
 
 					{isListError && (
-						<div className="flex items-center justify-between gap-3 p-3 text-sm border rounded-2xl border-error/30 bg-error/10 text-error">
-							<div className="flex items-center gap-2">
-								<IoAlertCircleOutline size={18} className="shrink-0" />
-								<span>Failed to fetch DNS servers list.</span>
-							</div>
-							<button
-								onClick={handleReload}
-								className="font-medium underline whitespace-nowrap"
-							>
-								Retry
-							</button>
-						</div>
+						<LoadError
+							message={LL.explore.listFailed()}
+							onRetry={handleReload}
+						/>
 					)}
 
 					{isInitialLoading &&
@@ -210,6 +196,22 @@ export function ExplorePage() {
 						))}
 				</div>
 			</div>
+		</div>
+	)
+}
+
+function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+	const { LL } = useI18nContext()
+
+	return (
+		<div className="card-surface flex items-center justify-between gap-3 px-4 py-3 text-sm">
+			<div className="flex items-center gap-2">
+				<TbAlertCircle size={18} className="shrink-0 text-error" />
+				{message}
+			</div>
+			<button onClick={onRetry} className="btn btn-sm">
+				{LL.common.retry()}
+			</button>
 		</div>
 	)
 }
