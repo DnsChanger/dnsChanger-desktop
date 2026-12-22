@@ -125,7 +125,7 @@ unsafe fn first_ipv4(mut next: *const IP_ADAPTER_UNICAST_ADDRESS_LH) -> Option<I
 }
 
 /// TAP VPNs and virtual switches report an Ethernet type, so only hardware counts as physical.
-fn kind_of(if_type: u32, hardware: bool) -> AdapterKind {
+pub(super) fn kind_of(if_type: u32, hardware: bool) -> AdapterKind {
     match if_type {
         IF_TYPE_ETHERNET_CSMACD if hardware => AdapterKind::Wired,
         IF_TYPE_IEEE80211 if hardware => AdapterKind::Wireless,

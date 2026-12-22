@@ -1,5 +1,8 @@
+pub mod http;
 mod json_repository;
 mod legacy;
+pub mod log;
+pub mod probe;
 
 #[cfg(windows)]
 pub mod windows;

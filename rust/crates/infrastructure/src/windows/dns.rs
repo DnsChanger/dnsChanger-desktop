@@ -1,7 +1,4 @@
 use std::net::Ipv4Addr;
-use std::os::windows::process::CommandExt;
-use std::path::PathBuf;
-use std::process::Command;
 
 use dnsc_core::error::DnsError;
 use dnsc_core::model::Adapter;
@@ -17,8 +14,7 @@ use windows_sys::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, Re
 use windows_sys::core::GUID;
 
 use super::adapters::{list_adapters, wide_to_string};
-
-const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+use super::process::run_system;
 
 #[derive(Default)]
 pub struct WindowsDnsGateway {
@@ -187,24 +183,6 @@ fn read_from_registry(id: &str) -> Result<Vec<Ipv4Addr>, DnsError> {
         }
         ERROR_FILE_NOT_FOUND => Ok(Vec::new()),
         other => Err(error_from_code(other)),
-    }
-}
-
-/// Runs a tool from System32 by full path, so a changed `PATH` cannot break or replace it.
-fn run_system(tool: &str, arguments: &[impl AsRef<str>]) -> Result<(), DnsError> {
-    let root = std::env::var_os("SystemRoot").map_or_else(|| r"C:\Windows".into(), PathBuf::from);
-
-    let status = Command::new(root.join("System32").join(tool))
-        .args(arguments.iter().map(AsRef::as_ref))
-        .creation_flags(CREATE_NO_WINDOW)
-        .output()
-        .map_err(|error| DnsError::Os(error.raw_os_error().unwrap_or_default() as u32))?
-        .status;
-
-    if status.success() {
-        Ok(())
-    } else {
-        Err(DnsError::Os(status.code().unwrap_or_default() as u32))
     }
 }
 
