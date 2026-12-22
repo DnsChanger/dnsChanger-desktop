@@ -6,3 +6,5 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+dnsc-core = { version = "3.0.0", path = "../core" }
+dnsc-infrastructure = { version = "3.0.0", path = "../infrastructure" }
