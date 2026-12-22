@@ -49,6 +49,7 @@ pub struct AppData {
     pub servers: Vec<Server>,
     pub settings: Settings,
     pub default_server: Option<Server>,
+    pub connected_adapter: Option<String>,
 }
 
 impl Default for AppData {
@@ -92,6 +93,7 @@ impl Default for AppData {
             ],
             settings: Settings::default(),
             default_server: None,
+            connected_adapter: None,
         }
     }
 }
@@ -125,4 +127,21 @@ pub struct NewServer {
     pub primary: String,
     pub secondary: Option<String>,
     pub avatar: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AdapterKind {
+    Wired,
+    Wireless,
+    Other,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Adapter {
+    pub id: String,
+    pub name: String,
+    pub kind: AdapterKind,
+    pub up: bool,
+    pub has_gateway: bool,
+    pub metric: u32,
 }
