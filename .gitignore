@@ -103,3 +103,6 @@ diff.txt
 rust/target/
 rust/crates/app/gen/
 dist-tauri/
+
+# The release scripts, not a build output.
+!scripts/release/

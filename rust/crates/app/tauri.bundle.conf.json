@@ -1,0 +1,15 @@
+{
+	"mainBinaryName": "DNS Changer",
+	"bundle": {
+		"active": true,
+		"targets": ["nsis"],
+		"publisher": "DNS Changer",
+		"windows": {
+			"webviewInstallMode": { "type": "offlineInstaller", "silent": true },
+			"nsis": {
+				"installMode": "perMachine",
+				"installerHooks": "../../../app/installer/hooks.nsh"
+			}
+		}
+	}
+}
