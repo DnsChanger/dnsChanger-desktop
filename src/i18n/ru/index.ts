@@ -82,6 +82,8 @@ const ru: Translation = {
 		pickServer: 'Выберите сервер',
 		pinned: 'Закреплённые',
 		all: 'Все',
+		switchServer: 'Сменить сервер',
+		notActive: 'Не активен',
 		publicServer: 'Публичный DNS-сервер',
 		unknownName: 'Неизвестно',
 		network: 'Сеть',

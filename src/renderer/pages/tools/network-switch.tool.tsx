@@ -176,7 +176,7 @@ export function NetworkSwitchTool() {
 									</span>
 
 									{isDnsTarget ? (
-										<span className="flex h-7 shrink-0 items-center gap-1 font-medium text-primary">
+										<span className="flex h-7 shrink-0 items-center gap-1 font-medium text-primary-text">
 											<TbCheck size={14} />
 											{LL.toolbox.dnsTarget()}
 										</span>

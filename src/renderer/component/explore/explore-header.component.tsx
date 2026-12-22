@@ -84,7 +84,7 @@ export function ExploreHeaderComponent({
 				)}
 
 				{isBackgroundRefreshing && (
-					<span className="text-primary">{LL.explore.updating()}</span>
+					<span className="text-primary-text">{LL.explore.updating()}</span>
 				)}
 			</div>
 		</div>

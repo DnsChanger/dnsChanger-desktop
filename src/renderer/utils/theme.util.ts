@@ -1,6 +1,4 @@
-export async function themeChanger(
-	theme: 'dark' | 'light' | 'system',
-): Promise<void> {
+export async function themeChanger(theme: 'dark' | 'light' | 'system'): Promise<void> {
 	const res = await window.ui.toggleTheme(theme)
 	const newTheme = res ? 'dark' : 'light'
 

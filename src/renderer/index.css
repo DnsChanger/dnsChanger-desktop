@@ -18,6 +18,9 @@
 
 @theme inline {
 	--color-line: var(--line);
+	--color-line-control: var(--line-control);
+	--color-hover: var(--hover);
+	--color-primary-text: var(--primary-text);
 	--color-muted: color-mix(in oklab, var(--color-base-content) 66%, transparent);
 	--font-sans: Inter, "Segoe UI", Tahoma, sans-serif;
 	--font-brand: balooTamma, "Segoe UI", Tahoma, sans-serif;
@@ -62,15 +65,15 @@ img {
 
 /* A utility, so that it wins over daisyUI's own input and select colors. */
 @utility field {
-	border-color: var(--line);
-	background-color: var(--color-base-200);
+	border-color: var(--line-control);
+	background-color: var(--color-base-100);
 	font-weight: 500;
 	box-shadow: none;
 }
 
 @layer base {
 	:focus-visible {
-		outline: 2px solid var(--color-primary);
+		outline: 2px solid var(--primary-text);
 		outline-offset: 2px;
 	}
 
@@ -81,19 +84,19 @@ img {
 
 @layer components {
 	.card-surface {
-		border: 1px solid var(--line);
+		border: 1px solid var(--card-edge);
 		border-radius: var(--radius-box);
 		background-color: var(--color-base-100);
 	}
 
 	.power {
-		outline: var(--power-edge-width) solid var(--power-edge);
+		border: 2px solid var(--power-edge);
 		background-color: var(--power-bg);
 		color: var(--power-fg);
 	}
 
 	.power[data-on="true"] {
-		outline-color: var(--power-on-edge);
+		border-color: var(--power-on-bg);
 		background-color: var(--power-on-bg);
 		color: var(--power-on-fg);
 	}

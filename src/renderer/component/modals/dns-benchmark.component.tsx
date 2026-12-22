@@ -200,7 +200,7 @@ export function DnsBenchmarkModalComponent(props: Props) {
 												{result.name}
 											</span>
 											{isBest && (
-												<span className="flex shrink-0 items-center gap-1 text-xs text-primary">
+												<span className="flex shrink-0 items-center gap-1 text-xs text-primary-text">
 													<TbStarFilled size={12} />
 													{LL.modals.best()}
 												</span>

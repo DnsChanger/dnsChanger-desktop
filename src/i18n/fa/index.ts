@@ -82,6 +82,8 @@ const fa: BaseTranslation = {
 		pickServer: 'سرورت رو انتخاب کن',
 		pinned: 'سنجاق‌شده',
 		all: 'همه',
+		switchServer: 'تغییر سرور',
+		notActive: 'فعال نیست',
 		publicServer: 'سرور DNS عمومی',
 		unknownName: 'ناشناخته',
 		network: 'شبکه',

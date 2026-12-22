@@ -139,7 +139,7 @@ export function SettingPage() {
 						className={cn(
 							'flex h-10 items-center gap-2.5 rounded-field px-3 text-start text-[13px] font-medium transition-colors duration-150',
 							item.id === category
-								? 'bg-primary/12 text-primary'
+								? 'bg-primary/12 text-primary-text'
 								: 'text-muted hover:bg-base-100 hover:text-base-content'
 						)}
 					>
