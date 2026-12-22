@@ -11,8 +11,9 @@ fn main() -> std::process::ExitCode {
     let result = match std::env::args().nth(1).as_deref() {
         Some("install") => install::install(),
         Some("uninstall") => install::uninstall(),
+        Some("stop") => install::stop(),
         Some("run") => host::run(),
-        _ => Err("usage: dnsc-service install | uninstall".into()),
+        _ => Err("usage: dnsc-service install | stop | uninstall".into()),
     };
 
     match result {

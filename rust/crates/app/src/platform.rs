@@ -38,6 +38,7 @@ mod imp {
 
     pub fn register_startup(enabled: bool) -> Result<(), String> {
         let startup = Startup::for_current_user();
+        startup.remove_legacy().map_err(|error| error.to_string())?;
 
         let result = if enabled {
             let exe = std::env::current_exe().map_err(|error| error.to_string())?;

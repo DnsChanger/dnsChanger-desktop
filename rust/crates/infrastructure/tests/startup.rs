@@ -23,6 +23,28 @@ fn registers_and_removes_the_app() {
     assert_eq!(startup.disable(), Ok(()));
     assert_eq!(startup.command(), None);
 
+    // 2.3.x registered itself under its app id.
+    let reg = |args: &[&str]| {
+        std::process::Command::new("reg")
+            .args(args)
+            .output()
+            .unwrap()
+            .status
+            .success()
+    };
+    let full = format!(r"HKCU\{key}");
+    assert!(reg(&[
+        "add",
+        &full,
+        "/v",
+        "com.dnschanger.desktop",
+        "/d",
+        "old"
+    ]));
+
+    assert_eq!(startup.remove_legacy(), Ok(()));
+    assert!(!reg(&["query", &full, "/v", "com.dnschanger.desktop"]));
+
     let _ = std::process::Command::new("reg")
         .args(["delete", &format!(r"HKCU\{key}"), "/f"])
         .output();

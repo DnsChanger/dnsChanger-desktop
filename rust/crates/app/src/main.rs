@@ -68,10 +68,9 @@ fn open(app: &tauri::AppHandle) {
     let state = app.state::<state::AppState>();
     let settings = state.load().map(|data| data.settings).unwrap_or_default();
 
-    // Keeps the entry pointing here after the app moves. A debug build must not register itself.
-    if settings.start_with_windows
-        && !cfg!(debug_assertions)
-        && let Err(error) = platform::register_startup(true)
+    // Keeps the entry right after a move or an upgrade. A debug build must not register itself.
+    if !cfg!(debug_assertions)
+        && let Err(error) = platform::register_startup(settings.start_with_windows)
     {
         state.report(error);
     }
