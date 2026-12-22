@@ -4,7 +4,7 @@ use windows_sys::Win32::NetworkManagement::IpHelper::{
     ICMP_ECHO_REPLY, IcmpCloseHandle, IcmpCreateFile, IcmpSendEcho,
 };
 
-/// Round-trip time in milliseconds, or `None` when there is no reply within ten seconds.
+/// Round-trip time in milliseconds, or `None` when there is no reply within five seconds.
 pub fn ping(address: Ipv4Addr) -> Option<u32> {
     let data = [0u8; 32];
     // u64 elements keep the reply aligned.
@@ -26,7 +26,7 @@ pub fn ping(address: Ipv4Addr) -> Option<u32> {
             std::ptr::null(),
             reply.as_mut_ptr().cast(),
             size_of_val(&reply) as u32,
-            10_000,
+            5_000,
         );
         IcmpCloseHandle(handle);
 
@@ -45,5 +45,14 @@ mod tests {
     #[test]
     fn the_loopback_answers() {
         assert!(ping(Ipv4Addr::LOCALHOST).is_some());
+    }
+
+    #[test]
+    fn gives_up_after_five_seconds_like_the_old_app() {
+        let started = std::time::Instant::now();
+
+        // A documentation address: nothing answers it.
+        assert_eq!(ping(Ipv4Addr::new(192, 0, 2, 1)), None);
+        assert!(started.elapsed().as_secs() < 7);
     }
 }

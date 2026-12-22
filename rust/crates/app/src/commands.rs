@@ -140,11 +140,15 @@ pub fn flush_dns(state: State<AppState>) -> Reply<()> {
     state.with_service(|service| service.flush())
 }
 
-#[tauri::command(async)]
-pub fn ping(address: String) -> Value {
-    let time = address.parse().ok().and_then(windows::ping);
+#[tauri::command]
+pub async fn ping(address: String) -> Reply<Value> {
+    // Off the async workers: Explore pings every server at once.
+    let time =
+        tauri::async_runtime::spawn_blocking(move || address.parse().ok().and_then(windows::ping))
+            .await
+            .map_err(|error| error.to_string())?;
 
-    json!({ "alive": time.is_some(), "time": time })
+    Ok(json!({ "alive": time.is_some(), "time": time }))
 }
 
 #[tauri::command]
