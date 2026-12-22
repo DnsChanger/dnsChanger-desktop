@@ -11,21 +11,21 @@ mod imp {
     use dnsc_core::error::{DnsError, StoreError};
     use dnsc_core::update::offered;
     use dnsc_infrastructure::JsonAppDataRepository;
+    use dnsc_infrastructure::routed::Routed;
     use dnsc_infrastructure::update;
-    use dnsc_infrastructure::windows::pipe::{PIPE_NAME, SERVICE_SESSION};
+    use dnsc_infrastructure::windows::pipe::{PIPE_NAME, PipeChannel, SERVICE_SESSION};
     use dnsc_infrastructure::windows::{
-        Routed, Startup, WindowsDnsGateway, WindowsNetwork, installer, shutdown,
+        Startup, WindowsDnsGateway, WindowsNetwork, installer, shutdown,
     };
 
     /// Windows as the app changes it: through the service when one is running.
-    pub type System = Routed<WindowsDnsGateway, WindowsNetwork>;
+    pub type System = Routed<WindowsDnsGateway, WindowsNetwork, PipeChannel>;
 
     pub fn system() -> System {
         Routed::new(
             WindowsDnsGateway::new(),
             WindowsNetwork,
-            PIPE_NAME,
-            Some(SERVICE_SESSION),
+            PipeChannel::new(PIPE_NAME, Some(SERVICE_SESSION)),
         )
     }
 

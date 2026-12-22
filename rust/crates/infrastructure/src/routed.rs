@@ -6,23 +6,21 @@ use dnsc_core::network::Interface;
 use dnsc_core::ports::{DnsGateway, Network};
 use dnsc_core::privileged::Operation;
 
-use super::pipe::{SendError, send};
+use crate::protocol::{Channel, SendError};
 
 /// Reads directly; changes go through the service, or happen here when there is none.
-pub struct Routed<G, N> {
+pub struct Routed<G, N, C> {
     dns: G,
     network: N,
-    pipe: String,
-    trusted_session: Option<u32>,
+    channel: C,
 }
 
-impl<G: DnsGateway, N: Network> Routed<G, N> {
-    pub fn new(dns: G, network: N, pipe: &str, trusted_session: Option<u32>) -> Self {
+impl<G: DnsGateway, N: Network, C: Channel> Routed<G, N, C> {
+    pub fn new(dns: G, network: N, channel: C) -> Self {
         Self {
             dns,
             network,
-            pipe: pipe.into(),
-            trusted_session,
+            channel,
         }
     }
 
@@ -31,7 +29,7 @@ impl<G: DnsGateway, N: Network> Routed<G, N> {
         operation: Operation,
         here: impl FnOnce() -> Result<(), DnsError>,
     ) -> Result<(), DnsError> {
-        match send(&self.pipe, &operation, self.trusted_session) {
+        match self.channel.send(&operation) {
             Ok(()) => Ok(()),
             Err(SendError::NoService) => here(),
             Err(SendError::Dns(error)) => Err(error),
@@ -39,7 +37,7 @@ impl<G: DnsGateway, N: Network> Routed<G, N> {
     }
 }
 
-impl<G: DnsGateway, N: Network> DnsGateway for Routed<G, N> {
+impl<G: DnsGateway, N: Network, C: Channel> DnsGateway for Routed<G, N, C> {
     fn adapters(&self) -> Result<Vec<Adapter>, DnsError> {
         self.dns.adapters()
     }
@@ -68,7 +66,7 @@ impl<G: DnsGateway, N: Network> DnsGateway for Routed<G, N> {
     }
 }
 
-impl<G: DnsGateway, N: Network> Network for Routed<G, N> {
+impl<G: DnsGateway, N: Network, C: Channel> Network for Routed<G, N, C> {
     fn interfaces(&self) -> Result<Vec<Interface>, DnsError> {
         self.network.interfaces()
     }

@@ -30,7 +30,13 @@ pub enum DnsError {
     #[error("administrator rights are required")]
     AccessDenied,
 
-    #[error("Windows error {0}")]
+    #[error("this system is not supported")]
+    Unsupported,
+
+    #[error("the system did not use the new DNS")]
+    NotApplied,
+
+    #[error("system error {0}")]
     Os(u32),
 }
 

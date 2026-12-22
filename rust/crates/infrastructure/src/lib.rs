@@ -5,6 +5,8 @@ pub mod log;
 pub mod mock;
 pub mod old_app;
 pub mod probe;
+pub mod protocol;
+pub mod routed;
 pub mod update;
 
 #[cfg(windows)]

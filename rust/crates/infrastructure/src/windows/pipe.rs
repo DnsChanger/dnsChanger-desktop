@@ -1,4 +1,4 @@
-//! The channel between the app and the service: one JSON line each way per connection.
+//! The channel between the app and the service on Windows: a named pipe.
 
 use std::fs::{File, OpenOptions};
 use std::future::Future;
@@ -10,7 +10,6 @@ use std::time::{Duration, Instant};
 
 use dnsc_core::error::DnsError;
 use dnsc_core::privileged::Operation;
-use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt};
 use tokio::net::windows::named_pipe::{NamedPipeServer, ServerOptions};
 use windows_sys::Win32::Foundation::LocalFree;
@@ -19,6 +18,10 @@ use windows_sys::Win32::Security::Authorization::{
 };
 use windows_sys::Win32::Security::{PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES};
 use windows_sys::Win32::System::Pipes::GetNamedPipeServerSessionId;
+
+use crate::protocol::{Channel, Request, Response};
+
+pub use crate::protocol::SendError;
 
 pub const PIPE_NAME: &str = r"\\.\pipe\dnschanger-service";
 
@@ -42,92 +45,24 @@ const BUSY_LIMIT: Duration = Duration::from_secs(20);
 
 const ERROR_PIPE_BUSY: i32 = 231;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SendError {
-    /// Nothing trustworthy is listening.
-    NoService,
-    Dns(DnsError),
+/// The app's side of the pipe.
+pub struct PipeChannel {
+    pipe: String,
+    trusted_session: Option<u32>,
 }
 
-#[derive(Serialize, Deserialize)]
-#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
-enum Request {
-    SetDns {
-        adapter: String,
-        servers: Vec<std::net::Ipv4Addr>,
-    },
-    ResetDns {
-        adapter: String,
-    },
-    Flush,
-    SetInterface {
-        name: String,
-        enabled: bool,
-    },
-}
-
-impl From<&Operation> for Request {
-    fn from(operation: &Operation) -> Self {
-        match operation.clone() {
-            Operation::SetDns { adapter, servers } => Self::SetDns { adapter, servers },
-            Operation::ResetDns { adapter } => Self::ResetDns { adapter },
-            Operation::Flush => Self::Flush,
-            Operation::SetInterface { name, enabled } => Self::SetInterface { name, enabled },
-        }
-    }
-}
-
-impl From<Request> for Operation {
-    fn from(request: Request) -> Self {
-        match request {
-            Request::SetDns { adapter, servers } => Self::SetDns { adapter, servers },
-            Request::ResetDns { adapter } => Self::ResetDns { adapter },
-            Request::Flush => Self::Flush,
-            Request::SetInterface { name, enabled } => Self::SetInterface { name, enabled },
-        }
-    }
-}
-
-#[derive(Serialize, Deserialize, Default)]
-struct Response {
-    error: Option<String>,
-    #[serde(default)]
-    code: u32,
-}
-
-impl From<Result<(), DnsError>> for Response {
-    fn from(result: Result<(), DnsError>) -> Self {
-        let Err(error) = result else {
-            return Self::default();
-        };
-
-        let (name, code) = match error {
-            DnsError::NoActiveAdapter => ("no_active_adapter", 0),
-            DnsError::AdapterNotFound => ("adapter_not_found", 0),
-            DnsError::NoAddress => ("no_address", 0),
-            DnsError::UnknownServer => ("unknown_server", 0),
-            DnsError::AccessDenied => ("access_denied", 0),
-            DnsError::Os(code) => ("os", code),
-        };
-
+impl PipeChannel {
+    pub fn new(pipe: &str, trusted_session: Option<u32>) -> Self {
         Self {
-            error: Some(name.into()),
-            code,
+            pipe: pipe.into(),
+            trusted_session,
         }
     }
 }
 
-impl Response {
-    fn into_result(self) -> Result<(), DnsError> {
-        Err(match self.error.as_deref() {
-            None => return Ok(()),
-            Some("no_active_adapter") => DnsError::NoActiveAdapter,
-            Some("adapter_not_found") => DnsError::AdapterNotFound,
-            Some("no_address") => DnsError::NoAddress,
-            Some("unknown_server") => DnsError::UnknownServer,
-            Some("access_denied") => DnsError::AccessDenied,
-            Some(_) => DnsError::Os(self.code),
-        })
+impl Channel for PipeChannel {
+    fn send(&self, operation: &Operation) -> Result<(), SendError> {
+        send(&self.pipe, operation, self.trusted_session)
     }
 }
 
