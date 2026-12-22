@@ -1,5 +1,13 @@
 # Changelog
 
+# 3.0.0 (pre-release, Windows)
+- rewritten in Rust with Tauri; the installer went from 117 MB to 6 MB
+- replaces 2.3.x and keeps your servers and settings
+- new Explore list with filters and a details panel
+- Tools in a side list; the shutdown timer shows a countdown
+- Settings in categories, with a language picker
+- fix: a shutdown preset after midnight could pick yesterday
+
 # 2.3.9
 - improve UI
 - add tools page with IP info and shutdown utilities

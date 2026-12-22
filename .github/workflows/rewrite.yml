@@ -111,3 +111,45 @@ jobs:
         run: |
           ./scripts/release/testkit/build.ps1 -NoBuild
           ./scripts/release/test-in-app-update.ps1
+
+  # Numbers for the README, each version on its own clean machine. Runs with [perf].
+  performance:
+    if: contains(github.event.head_commit.message, '[perf]')
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        version: ['2.3.14', '3.0.0']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: rewrite-upgrade-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock') }}
+
+      - name: Measure 2.3.14
+        if: matrix.version == '2.3.14'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $name = 'DNS-Changer-prelease-win-x64-2.3.14.exe'
+          gh release download v2.3.14 --pattern $name --dir $env:RUNNER_TEMP
+          if ($LASTEXITCODE) { exit 1 }
+          ./scripts/perf/measure.ps1 -Installer "$env:RUNNER_TEMP\$name" -InstallArguments '/S','/allusers' -Label '2.3.14 (Electron)'
+
+      - name: Measure 3.0.0
+        if: matrix.version == '3.0.0'
+        shell: pwsh
+        run: |
+          npm install --force
+          ./scripts/release/package.ps1
+          ./scripts/perf/measure.ps1 -Installer "$PWD\rust\target\release\package\DNS-Changer-win-x64-3.0.0.exe" -Label '3.0.0 (Rust)'

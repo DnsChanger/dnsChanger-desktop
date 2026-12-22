@@ -2,9 +2,9 @@
 https://reymit.ir/dnschanger
 
 
-# ✍ Introduction
+# DNS Changer
 <p align="center">
-    <img src=".github/banner.png" alt="dnsChanger banner" width="600">
+    <img src=".github/banner-3.0.png" alt="DNS Changer 3.0, rewritten in Rust" width="600">
 </p>
 
 <p align="center">
@@ -12,49 +12,61 @@ https://reymit.ir/dnschanger
          <img src="https://discordapp.com/api/guilds/1088561568272367777/widget.png?style=banner2" alt="total" >
     </a>
     <br/>
-    <img src="https://img.shields.io/github/languages/top/DnsChanger/dnsChanger-desktop" alt="languages" >
+    <img src="https://img.shields.io/github/languages/top/DnsChanger/dnsChanger-desktop" alt="languages">
     <img src="https://img.shields.io/github/stars/dnsChanger/dnsChanger-desktop" alt="stars">
-    <img src="https://img.shields.io/github/downloads/DnsChanger/dnsChanger-desktop/total.svg" alt="total" >
-    <img src="https://img.shields.io/badge/code_style-prettier-ff69b4.svg?style=flat-square" alt="prettier" >
-    <img src="https://img.shields.io/badge/antivirus-PASS-green" alt="antivirus" >
+    <img src="https://img.shields.io/github/downloads/DnsChanger/dnsChanger-desktop/total.svg" alt="total downloads">
 </p>
 
-This is an open-source DNS Changer for Windows, Mac, and Linux operating systems. Its goal is to gather the best DNS servers in a secure application.
+An open-source app for changing your DNS server, with a list of good servers built in. English, Persian and Russian.
 
-- [✍ Introduction](#-introduction)
-  - [📥 Download](#-download)
-  - [🦠 Antivirus Result](#-antivirus-result)
-  - [🖼 Images](#-images)
-  - [📝 Changelog](#-changelog)
-  - [🛠 Collaboration](#-collaboration)
-
-
+- [Download](#-download)
+- [Version 3: rewritten in Rust](#-version-3-rewritten-in-rust)
+- [Features](#-features)
+- [Changelog](#-changelog)
+- [Privacy](#-privacy)
+- [Contributing](#-contributing)
 
 ## 📥 Download
 
-Please visit the [releases](https://github.com/DnsChanger/dnsChanger-desktop/releases) section.
-| Platform | Status |
-|----------|----------|
-| Windows | ✅ Stable|
-| MacOS | ✅ Stable |
-| Linux | ✅ Stable |
+Get it from the [releases](https://github.com/DnsChanger/dnsChanger-desktop/releases) page.
 
-## 🦠 Antivirus Result
+| Platform | Stable | Preview |
+|----------|--------|---------|
+| Windows 10 and 11 | 2.3.14 | 3.0.0 |
+| macOS | 2.3.14 | none yet |
+| Linux | 2.3.14 | none yet |
 
-You can check the antivirus result [here](https://www.virustotal.com/gui/file/3d50c66394a4b620ce874b0520db73a5049ec42142f262c9460d6cdb72e74fe3?nocache=1).
+Installing 3.0.0 replaces 2.3.x and keeps your servers and settings. It is a pre-release, so 2.3.x does not update to it by itself, and it is not code signed yet, so Windows SmartScreen may warn you.
 
-## 🖼 Images
+## 🦀 Version 3: rewritten in Rust
 
-![dns changer](https://github.com/DnsChanger/dnsChanger-desktop/assets/66132114/957ba956-af75-4c6f-b3a1-b604c9853e42)
+Version 2 was built on Electron, which ships a whole browser with the app. Version 3 is written in Rust with [Tauri](https://tauri.app) and draws its screens with the WebView2 that Windows already has.
 
+| Windows download | 2.3.14 (Electron) | 3.0.0 (Rust) |
+|------------------|-------------------|--------------|
+| Installer | 117 MB | 6 MB |
+| Installer with WebView2 included, for offline use | not needed | 289 MB |
+
+The 6 MB installer downloads WebView2 if the computer does not have it.
+
+## ✨ Features
+
+- Connect to a DNS server in one click, or add your own
+- Browse public servers with their ping, filter them and add the ones you like
+- Find the fastest server with a benchmark
+- Flush the DNS cache
+- Tools: turn network adapters on and off, see your public IP, schedule a shutdown
+- A small Windows service applies the changes
+- Light and dark theme, tray icon, automatic updates
 
 ## 📝 Changelog
 
-You can view the [changelog](changelog.md) for more information and recent changes.
+See the [changelog](changelog.md).
 
 # 🛡️ Privacy
-This app has analytics that will track the number of users and servers only and nothing more.
-## 🛠 Collaboration
+The app sends anonymous usage statistics. You can turn them off in Settings.
+
+## 🛠 Contributing
 
 [CONTRIBUTING.md](./CONTRIBUTING.md)
 
