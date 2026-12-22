@@ -18,6 +18,9 @@ jobs:
       - name: Lint
         run: cargo clippy --manifest-path rust/Cargo.toml --all-targets -- -D warnings
 
+      - name: Lint mock mode
+        run: cargo clippy --manifest-path rust/Cargo.toml -p dnsc-app --features mock --all-targets -- -D warnings
+
       - name: Test
         run: cargo test --manifest-path rust/Cargo.toml
 

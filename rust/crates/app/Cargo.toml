@@ -18,3 +18,7 @@ tauri-plugin-dialog = "2.9.0"
 tauri-plugin-notification = "2.8.1"
 tauri-plugin-opener = "2.7.3"
 tauri-plugin-single-instance = "2.5.5"
+
+[features]
+# A pretend computer for development. Release builds never enable it.
+mock = []

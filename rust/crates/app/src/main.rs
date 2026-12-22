@@ -4,6 +4,8 @@
 mod commands;
 mod dto;
 #[cfg(windows)]
+mod platform;
+#[cfg(windows)]
 mod state;
 #[cfg(windows)]
 mod window;
@@ -69,7 +71,7 @@ fn open(app: &tauri::AppHandle) {
     // Keeps the entry pointing here after the app moves. A debug build must not register itself.
     if settings.start_with_windows
         && !cfg!(debug_assertions)
-        && let Err(error) = commands::register_startup(true)
+        && let Err(error) = platform::register_startup(true)
     {
         state.report(error);
     }

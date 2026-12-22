@@ -222,5 +222,7 @@ export async function createBridge(invoke: Invoke, environment: Environment) {
 
 	const isStoreRequest = (url = '') => url.startsWith(UrlsConstant.STORE_SERVER)
 
-	return { ipc, os, storePreload, ui, storeAdapter, isStoreRequest }
+	const mock: boolean = Boolean(state.mock)
+
+	return { ipc, os, storePreload, ui, storeAdapter, isStoreRequest, mock }
 }

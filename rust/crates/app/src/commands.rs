@@ -8,7 +8,6 @@ use dnsc_core::ports::Network;
 use dnsc_core::servers;
 use dnsc_core::service::Status;
 use dnsc_infrastructure::probe::NetworkProbe;
-use dnsc_infrastructure::windows::Startup;
 use dnsc_infrastructure::{http, windows};
 use serde_json::{Value, json};
 use tauri::{AppHandle, State};
@@ -17,7 +16,8 @@ use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_opener::OpenerExt;
 
 use crate::dto::{InterfaceDto, NewServerDto, ServerDto, SettingsDto, default_server};
-use crate::state::{AppState, system};
+use crate::platform::{self, system};
+use crate::state::AppState;
 use crate::window;
 
 const STORE_SERVER: &str = "https://dnschanger-store.liara.run/";
@@ -36,6 +36,7 @@ pub fn get_state(state: State<AppState>) -> Reply<Value> {
         "settings": SettingsDto::from(&data.settings),
         "defaultServer": data.default_server.as_ref().map(ServerDto::from),
         "servers": list(&data.servers),
+        "mock": cfg!(feature = "mock"),
     }))
 }
 
@@ -186,7 +187,7 @@ pub async fn run_benchmark(target_url: String, servers: Vec<ServerDto>) -> Reply
 
 #[tauri::command(async)]
 pub fn interfaces(state: State<AppState>) -> Reply<Vec<InterfaceDto>> {
-    let list = windows::interfaces().map_err(|error| state.report(error))?;
+    let list = system().interfaces().map_err(|error| state.report(error))?;
 
     Ok(list.into_iter().map(InterfaceDto::from).collect())
 }
@@ -206,7 +207,7 @@ pub fn switch_network_type(state: State<AppState>, target: String) -> Reply<()> 
         _ => NetworkTarget::Both,
     };
 
-    let interfaces = windows::interfaces().map_err(|error| state.report(error))?;
+    let interfaces = system().interfaces().map_err(|error| state.report(error))?;
     let plan = switch_plan(&interfaces, target).map_err(|error| state.report(error))?;
 
     for (name, enable) in plan {
@@ -231,38 +232,23 @@ pub fn save_settings(state: State<AppState>, settings: SettingsDto) -> Reply<()>
 
 #[tauri::command(async)]
 pub fn set_start_with_windows(state: State<AppState>, enabled: bool) -> Reply<bool> {
-    register_startup(enabled).map_err(|error| state.report(error))?;
+    platform::register_startup(enabled).map_err(|error| state.report(error))?;
     state.edit(|data| data.settings.start_with_windows = enabled)?;
 
     Ok(enabled)
 }
 
-pub fn register_startup(enabled: bool) -> Result<(), String> {
-    let startup = Startup::for_current_user();
-
-    let result = if enabled {
-        let exe = std::env::current_exe().map_err(|error| error.to_string())?;
-
-        startup.enable(&exe)
-    } else {
-        startup.disable()
-    };
-
-    result.map_err(|error| error.to_string())
-}
-
 #[tauri::command(async)]
 pub fn schedule_shutdown(state: State<AppState>, delay_ms: u64) -> Reply<String> {
-    let _ = windows::shutdown::cancel();
-    windows::shutdown::schedule(delay_ms / 1000).map_err(|error| state.report(error))?;
+    platform::cancel_shutdown();
+    platform::schedule_shutdown(delay_ms / 1000).map_err(|error| state.report(error))?;
 
     Ok(delay_ms.to_string())
 }
 
 #[tauri::command(async)]
 pub fn clear_shutdowns() {
-    // Fails when nothing was scheduled, which is the state being asked for.
-    let _ = windows::shutdown::cancel();
+    platform::cancel_shutdown();
 }
 
 #[tauri::command]

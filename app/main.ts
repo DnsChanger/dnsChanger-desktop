@@ -16,6 +16,8 @@ async function start() {
 
 	install(window as unknown as Record<string, unknown>, bridge)
 
+	if (bridge.mock) showMockBadge()
+
 	axios.interceptors.request.use((config) => {
 		if (bridge.isStoreRequest(config.url)) config.adapter = bridge.storeAdapter
 
@@ -33,6 +35,16 @@ async function start() {
 
 	// Imported last: the screens read the bridge as soon as their modules load.
 	await import('../src/renderer/index')
+}
+
+/** So a mock window is never mistaken for one that changes this computer. */
+function showMockBadge() {
+	const badge = document.createElement('div')
+	badge.textContent = 'MOCK'
+	badge.style.cssText =
+		'position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:9999;padding:2px 10px;background:#f59e0b;color:#111;font:bold 11px sans-serif;border-radius:4px;pointer-events:none'
+
+	document.body.append(badge)
 }
 
 start().catch((error) => {

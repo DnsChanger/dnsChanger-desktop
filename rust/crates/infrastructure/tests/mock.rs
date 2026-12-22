@@ -15,7 +15,9 @@ fn connecting_and_disconnecting_work_like_a_real_computer() {
     let service = DnsService::new(system.clone(), repository("connect"));
 
     service.connect("SHECAN").unwrap();
-    assert!(matches!(service.status().unwrap(), Status::Connected(server) if server.key == "SHECAN"));
+    assert!(
+        matches!(service.status().unwrap(), Status::Connected(server) if server.key == "SHECAN")
+    );
 
     // Clones are the same computer.
     assert_eq!(system.static_dns("mock-ethernet").unwrap().len(), 2);

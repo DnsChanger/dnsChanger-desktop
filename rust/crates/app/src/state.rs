@@ -6,20 +6,8 @@ use dnsc_core::ports::AppDataRepository;
 use dnsc_core::service::DnsService;
 use dnsc_infrastructure::JsonAppDataRepository;
 use dnsc_infrastructure::log::FileLog;
-use dnsc_infrastructure::windows::pipe::{PIPE_NAME, SERVICE_SESSION};
-use dnsc_infrastructure::windows::{Routed, WindowsDnsGateway, WindowsNetwork};
 
-/// Windows as the app changes it: through the service when one is running.
-pub type System = Routed<WindowsDnsGateway, WindowsNetwork>;
-
-pub fn system() -> System {
-    Routed::new(
-        WindowsDnsGateway::new(),
-        WindowsNetwork,
-        PIPE_NAME,
-        Some(SERVICE_SESSION),
-    )
-}
+use crate::platform::{System, repository, system};
 
 pub struct AppState {
     service: DnsService<System, JsonAppDataRepository>,
@@ -32,8 +20,8 @@ pub struct AppState {
 impl AppState {
     pub fn new() -> Result<Self, StoreError> {
         Ok(Self {
-            service: DnsService::new(system(), JsonAppDataRepository::for_current_user()?),
-            repository: JsonAppDataRepository::for_current_user()?,
+            service: DnsService::new(system(), repository()?),
+            repository: repository()?,
             writes: Mutex::new(()),
             log: FileLog::for_current_user(),
         })

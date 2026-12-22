@@ -30,7 +30,9 @@
     "app:dev": "cd rust/crates/app && tauri dev",
     "app:build": "cd rust/crates/app && tauri build",
     "app:test": "vitest run -c vitest.app.config.ts",
-    "app:format": "biome format --write app vite.app.config.ts vitest.app.config.ts"
+    "app:format": "biome format --write app vite.app.config.ts vitest.app.config.ts",
+    "app:mock": "cd rust/crates/app && tauri dev --features mock --config tauri.mock.conf.json",
+    "app:mock:build": "cd rust/crates/app && tauri build --features mock --config tauri.mock.conf.json -- --target-dir ../../target/mock"
   },
   "keywords": [],
   "author": {
