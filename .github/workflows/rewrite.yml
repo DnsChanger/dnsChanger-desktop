@@ -74,3 +74,36 @@ jobs:
           Get-Content "$env:SystemRoot\System32\config\systemprofile\AppData\Roaming\com.dnschanger.desktop\logs\app.log" -ErrorAction SilentlyContinue
           & "$folder\dnsc-service.exe" uninstall
           exit $result
+
+  # Builds the real installer and updates 2.3.x with it on a throwaway machine.
+  upgrade:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: rewrite-upgrade-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock') }}
+
+      - name: Install dependencies
+        run: npm install --force
+
+      - name: Installer with the WebView2 bootstrapper (size only)
+        run: ./scripts/release/package.ps1 -WebView2 bootstrapper
+
+      - name: Installer that needs no internet
+        run: ./scripts/release/package.ps1 -WebView2 offline
+
+      - name: Upgrade from 2.3.14
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/release/test-upgrade.ps1 -Installer "$PWD\rust\target\release\package\DNS-Changer-win-x64-3.0.0.exe"
