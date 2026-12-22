@@ -4,19 +4,19 @@ import { useI18nContext } from '../../i18n/i18n-react'
 import { getThemeSystem, themeChanger } from '../utils/theme.util'
 import type { SettingInStore } from '../../shared/interfaces/settings.interface'
 import { ToggleSwitch } from '../component/toggle/toggle-switch.component'
-import { ItemSelector } from '../component/item-selector/item-selector'
-import { CgDarkMode } from 'react-icons/cg'
-import { HiMoon, HiSun } from 'react-icons/hi'
-import { MdBrowserUpdated, MdOutlineAnalytics } from 'react-icons/md'
-import { VscRunAbove } from 'react-icons/vsc'
+import { TabNavigation } from '../component/tab/tab-navigation'
+import { Button } from '../component/button/button'
 import {
-	TbWindowMinimize,
+	TbCode,
+	TbDeviceDesktop,
+	TbFileText,
+	TbMoon,
 	TbNetwork,
 	TbPalette,
 	TbSettings,
+	TbSun,
 	TbTerminal2,
 } from 'react-icons/tb'
-import { FaFileAlt, FaLaptop } from 'react-icons/fa'
 
 interface NetworkInterfaceItem {
 	name: string
@@ -85,229 +85,166 @@ export function SettingPage() {
 	}, [settingState])
 
 	return (
-		<div className="w-full h-full overflow-y-auto p-3 bg-base-300">
-			<div className="max-w-2xl mx-auto space-y-4 pb-20">
-				{/* Appearance */}
-				<div className="border shadow-md bg-base-100 rounded-2xl border-base-300 overflow-hidden">
-					<div className="px-4 py-3 bg-base-200 border-b border-base-300 flex items-center gap-2">
-						<TbPalette className="text-primary text-lg" />
-						<h3 className="font-semibold text-sm text-base-content">
-							Appearance
-						</h3>
-					</div>
-					<div className="p-4">
-						<ThemeChanger />
-					</div>
-				</div>
-
-				{/* Application Preferences */}
-				<div className="border shadow-md bg-base-100 rounded-2xl border-base-300 overflow-hidden">
-					<div className="px-4 py-3 bg-base-200 border-b border-base-300 flex items-center gap-2">
-						<TbSettings className="text-primary text-lg" />
-						<h3 className="font-semibold text-sm text-base-content">
-							Preferences
-						</h3>
-					</div>
-					<div className="p-2 space-y-1">
-						{/* Start Up */}
+		<div className="h-full overflow-y-auto px-8 pt-1 pb-4">
+			<div className="grid min-h-full grid-cols-[1.15fr_1fr] gap-3">
+				<Section title={LL.preferences.general()} icon={<TbSettings size={16} />}>
+					<div className="flex flex-1 flex-col divide-y divide-line">
 						<SettingsSwitch
-							id="startUp"
 							checked={settingState.startUp}
 							onChange={toggleStartUp}
-							icon={<VscRunAbove />}
-							title="Start up"
+							title={LL.preferences.startUp()}
 							description={LL.pages.settings.autoRunningTitle()}
 						/>
-
-						{/* Auto Update */}
 						<SettingsSwitch
-							id="autoUP"
 							checked={settingState.autoUpdate}
 							onChange={toggleAutoUpdate}
-							icon={<MdBrowserUpdated />}
-							title="Automatic Update"
-							description="Get updates automatically"
+							title={LL.preferences.autoUpdate()}
+							description={LL.preferences.autoUpdateHint()}
 						/>
-
-						{/* Minimize to Tray */}
 						<SettingsSwitch
-							id="Minimize"
 							checked={settingState.minimize_tray}
 							onChange={toggleMinimize_tray}
-							icon={<TbWindowMinimize />}
-							title="Minimize to Tray"
-							description="The app moves to tray in background"
+							title={LL.preferences.tray()}
+							description={LL.preferences.trayHint()}
 						/>
-
-						{/* Analytics */}
 						<SettingsSwitch
-							id="Analytics"
 							checked={settingState.use_analytic ?? true}
 							onChange={toggleUseAnalytic}
-							icon={<MdOutlineAnalytics />}
-							title="Anonymous Analytics"
-							description="Help improve the application with anonymous usage data"
+							title={LL.preferences.analytics()}
+							description={LL.preferences.analyticsHint()}
 						/>
 					</div>
-				</div>
+				</Section>
 
-				{/* Network Configuration */}
-				<div className="border shadow-md bg-base-100 rounded-2xl border-base-300 overflow-hidden">
-					<div className="px-4 py-3 bg-base-200 border-b border-base-300 flex items-center gap-2">
-						<TbNetwork className="text-primary text-lg" />
-						<h3 className="font-semibold text-sm text-base-content">
-							Network Settings
-						</h3>
-					</div>
-					<div className="p-4 space-y-3">
-						<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-							<div>
-								<label
-									htmlFor="network-interface-select"
-									className="text-sm font-medium text-base-content block"
-								>
-									Network Interface
-								</label>
-								<p className="text-xs text-base-content/60 mt-0.5">
-									Select adapter to apply DNS settings (Auto detects
-									active adapter)
-								</p>
-							</div>
+				<div className="flex min-w-0 flex-col gap-3">
+					<Section
+						title={LL.preferences.appearance()}
+						icon={<TbPalette size={16} />}
+					>
+						<ThemeChanger />
+					</Section>
+
+					<Section
+						title={LL.preferences.network()}
+						icon={<TbNetwork size={16} />}
+					>
+						<label className="flex flex-col gap-2 text-xs text-muted">
+							{LL.preferences.adapter()}
 							<select
-								id="network-interface-select"
 								value={settingState.network_interface || 'Auto'}
 								onChange={handleNetworkInterfaceChange}
-								className="select select-bordered select-sm rounded-xl max-w-xs bg-base-200 text-base-content"
+								className="select field h-9 w-full cursor-pointer text-[13px] text-base-content"
 							>
-								<option value="Auto">Auto (Detect Active)</option>
+								<option value="Auto">
+									{LL.preferences.autoAdapter()}
+								</option>
 								{interfaces.map((inter) => (
 									<option key={inter.name} value={inter.name}>
 										{inter.name} {inter.type ? `(${inter.type})` : ''}
 									</option>
 								))}
 							</select>
-						</div>
-					</div>
-				</div>
+						</label>
+					</Section>
 
-				{/* Diagnostics & Developer */}
-				<div className="border shadow-md bg-base-100 rounded-2xl border-base-300 overflow-hidden">
-					<div className="px-4 py-3 bg-base-200 border-b border-base-300 flex items-center gap-2">
-						<TbTerminal2 className="text-primary text-lg" />
-						<h3 className="font-semibold text-sm text-base-content">
-							Diagnostics & Tools
-						</h3>
-					</div>
-					<div className="p-4 flex flex-wrap gap-2.5 items-center justify-between sm:justify-start">
-						<button
-							onClick={() => window.ipc.openLogFile()}
-							className="btn btn-ghost btn-sm rounded-xl gap-2 text-base-content/80 hover:text-base-content font-normal"
-						>
-							<FaFileAlt size={14} />
-							Open Log
-						</button>
-						<button
-							onClick={() => window.ipc.openDevTools()}
-							className="btn btn-ghost btn-sm rounded-xl gap-2 text-base-content/80 hover:text-base-content font-normal"
-						>
-							<FaLaptop size={14} />
-							Open Dev Tools
-						</button>
-					</div>
+					<Section
+						title={LL.preferences.diagnostics()}
+						icon={<TbTerminal2 size={16} />}
+					>
+						<div className="grid grid-cols-2 gap-2">
+							<Button size="sm" onClick={() => window.ipc.openLogFile()}>
+								<TbFileText size={16} />
+								{LL.preferences.openLog()}
+							</Button>
+							<Button size="sm" onClick={() => window.ipc.openDevTools()}>
+								<TbCode size={16} />
+								{LL.preferences.devTools()}
+							</Button>
+						</div>
+					</Section>
+
+					<p className="mt-auto px-1 text-xs text-muted">
+						DNS Changer · {LL.version()} {import.meta.env.PACKAGE_VERSION}
+					</p>
 				</div>
 			</div>
 		</div>
+	)
+}
+
+interface SectionProps {
+	title: string
+	icon: React.ReactNode
+	children: React.ReactNode
+}
+
+function Section({ title, icon, children }: SectionProps) {
+	return (
+		<section className="card-surface flex min-w-0 flex-col px-4 py-3">
+			<h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+				<span className="text-primary">{icon}</span>
+				{title}
+			</h2>
+			{children}
+		</section>
 	)
 }
 
 interface SettingsSwitchProps {
-	id: string
 	checked: boolean
 	onChange: () => void
-	icon: React.ReactNode
 	title: string
 	description: string
 }
 
-function SettingsSwitch({
-	id,
-	checked,
-	onChange,
-	icon,
-	title,
-	description,
-}: SettingsSwitchProps) {
+/** The whole row switches it; the switch itself is what the keyboard reaches. */
+function SettingsSwitch({ checked, onChange, title, description }: SettingsSwitchProps) {
 	return (
 		<div
-			className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-base-200 transition-colors cursor-pointer"
+			className="flex flex-1 cursor-pointer items-center justify-between gap-4 py-2 last:pb-0"
 			onClick={onChange}
 		>
-			<div className="flex items-center gap-3 min-w-0 flex-1">
-				<span className="p-2 rounded-xl bg-base-200 text-base-content/70 flex items-center justify-center shrink-0">
-					{icon}
-				</span>
-				<div className="flex-1 min-w-0">
-					<label
-						htmlFor={id}
-						className="text-sm font-medium cursor-pointer text-base-content block"
-						onClick={(e) => e.stopPropagation()}
-					>
-						{title}
-					</label>
-					<p className="text-xs text-base-content/60 mt-0.5 leading-tight">
-						{description}
-					</p>
-				</div>
+			<div className="min-w-0">
+				<p className="text-[13px] font-medium">{title}</p>
+				<p className="mt-0.5 text-xs text-muted">{description}</p>
 			</div>
-			<div onClick={(e) => e.stopPropagation()} className="shrink-0">
-				<ToggleSwitch enabled={checked} onToggle={onChange} />
+			<div onClick={(e) => e.stopPropagation()} className="flex">
+				<ToggleSwitch enabled={checked} label={title} onToggle={onChange} />
 			</div>
 		</div>
 	)
 }
 
+type Theme = 'system' | 'dark' | 'light'
+
 function ThemeChanger() {
-	const [currentTheme, setCurrentTheme] = useState(
-		localStorage.getItem('theme') || getThemeSystem()
+	const [currentTheme, setCurrentTheme] = useState<Theme>(
+		(localStorage.getItem('theme') as Theme) || getThemeSystem()
 	)
 	const { LL } = useI18nContext()
 
-	const themeOptions = [
-		{ value: 'system', label: 'System', icon: <CgDarkMode size={16} /> },
-		{ value: 'dark', label: LL.themeChanger.dark(), icon: <HiMoon size={16} /> },
-		{ value: 'light', label: LL.themeChanger.light(), icon: <HiSun size={16} /> },
-	]
-
 	useEffect(() => {
-		themeChanger(currentTheme as any)
+		themeChanger(currentTheme)
 		localStorage.setItem('theme', currentTheme)
 	}, [currentTheme])
 
 	return (
-		<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-			<div>
-				<label className="text-sm font-medium text-base-content block">
-					{LL.pages.settings.themeChanger()}
-				</label>
-				<p className="text-xs text-base-content/60 mt-0.5">
-					Choose app appearance theme
-				</p>
-			</div>
-			<div className="flex gap-2">
-				{themeOptions.map((f) => (
-					<ItemSelector
-						isActive={currentTheme === f.value}
-						label={
-							<span className="flex items-center gap-1.5">
-								{f.icon}
-								<span>{f.label}</span>
-							</span>
-						}
-						onClick={() => setCurrentTheme(f.value)}
-						key={f.value}
-					/>
-				))}
-			</div>
-		</div>
+		<TabNavigation<Theme>
+			tabs={[
+				{
+					id: 'system',
+					label: LL.common.system(),
+					icon: <TbDeviceDesktop size={16} />,
+				},
+				{ id: 'dark', label: LL.themeChanger.dark(), icon: <TbMoon size={16} /> },
+				{
+					id: 'light',
+					label: LL.themeChanger.light(),
+					icon: <TbSun size={16} />,
+				},
+			]}
+			activeTab={currentTheme}
+			onTabClick={setCurrentTheme}
+		/>
 	)
 }
