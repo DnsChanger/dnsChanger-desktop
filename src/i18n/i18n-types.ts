@@ -372,6 +372,46 @@ type RootTranslation = {
 	}
 	explore: {
 		/**
+		 * You have not added any servers yet
+		 */
+		emptyAdded: string
+		/**
+		 * Show all servers
+		 */
+		showAll: string
+		/**
+		 * Disconnect this server before removing it
+		 */
+		removeActive: string
+		/**
+		 * Copy address
+		 */
+		copyAddress: string
+		/**
+		 * Web
+		 */
+		tagWeb: string
+		/**
+		 * Gaming
+		 */
+		tagGaming: string
+		/**
+		 * Iran
+		 */
+		tagIran: string
+		/**
+		 * AI
+		 */
+		tagAi: string
+		/**
+		 * Ad blocker
+		 */
+		tagAdBlocker: string
+		/**
+		 * Ads
+		 */
+		tagAds: string
+		/**
 		 * All
 		 */
 		tabAll: string
@@ -1120,6 +1160,46 @@ export type TranslationFunctions = {
 		donate: () => LocalizedString
 	}
 	explore: {
+		/**
+		 * You have not added any servers yet
+		 */
+		emptyAdded: () => LocalizedString
+		/**
+		 * Show all servers
+		 */
+		showAll: () => LocalizedString
+		/**
+		 * Disconnect this server before removing it
+		 */
+		removeActive: () => LocalizedString
+		/**
+		 * Copy address
+		 */
+		copyAddress: () => LocalizedString
+		/**
+		 * Web
+		 */
+		tagWeb: () => LocalizedString
+		/**
+		 * Gaming
+		 */
+		tagGaming: () => LocalizedString
+		/**
+		 * Iran
+		 */
+		tagIran: () => LocalizedString
+		/**
+		 * AI
+		 */
+		tagAi: () => LocalizedString
+		/**
+		 * Ad blocker
+		 */
+		tagAdBlocker: () => LocalizedString
+		/**
+		 * Ads
+		 */
+		tagAds: () => LocalizedString
 		/**
 		 * All
 		 */

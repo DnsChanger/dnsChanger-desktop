@@ -33,6 +33,28 @@ describe('filterServers', () => {
 	})
 })
 
+describe('custom servers', () => {
+	const own = { key: 'me', name: 'My DNS', tags: [], custom: true }
+	const all = [...servers, own]
+
+	it('shows them on the mine tab only', () => {
+		const added = new Set(['me'])
+
+		expect(keys(filterServers(all, '', { kind: 'mine' }, added))).toEqual(['me'])
+		expect(keys(filterServers(all, '', { kind: 'all' }, added))).not.toContain('me')
+	})
+})
+
+describe('translated tags', () => {
+	it('can be searched by the label on screen', () => {
+		const label = (tag: string) => (tag === 'Gaming' ? 'بازی' : tag)
+
+		expect(
+			keys(filterServers(servers, 'بازی', { kind: 'all' }, mine, label))
+		).toEqual(['el'])
+	})
+})
+
 describe('topTags', () => {
 	it('lists the most used tags first, up to the limit', () => {
 		const more = [...servers, { key: 'q', name: 'Quad9', tags: ['Web'] }]

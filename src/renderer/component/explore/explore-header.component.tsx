@@ -3,6 +3,7 @@ import { TbRefresh, TbSearch, TbX } from 'react-icons/tb'
 import { useI18nContext } from '../../../i18n/i18n-react'
 import type { Server } from '../../../shared/interfaces/server.interface'
 import { cn } from '../../utils/cn'
+import { tagLabel } from '../../utils/tag-label'
 import type { ExploreTab } from '../../utils/explore'
 import { BenchmarkDnsButtonComponent } from '../buttons/benchmark-dns-btn.component'
 import { HomeToolButton } from '../buttons/home-tool-btn.component'
@@ -17,6 +18,8 @@ export interface ExploreHeaderProps {
 	isBackgroundRefreshing: boolean
 	onReload: () => void
 	filteredServers: Server[]
+	totalCount: number
+	hideCount: boolean
 }
 
 export function ExploreHeaderComponent({
@@ -29,6 +32,8 @@ export function ExploreHeaderComponent({
 	isBackgroundRefreshing,
 	onReload,
 	filteredServers,
+	totalCount,
+	hideCount,
 }: ExploreHeaderProps) {
 	const { LL } = useI18nContext()
 
@@ -37,7 +42,7 @@ export function ExploreHeaderComponent({
 		{ id: 'mine', label: LL.explore.tabMine(), value: { kind: 'mine' } },
 		...tags.map((tag) => ({
 			id: `tag:${tag}`,
-			label: tag,
+			label: tagLabel(LL, tag),
 			value: { kind: 'tag', tag } as const,
 		})),
 	]
@@ -110,9 +115,17 @@ export function ExploreHeaderComponent({
 				</div>
 
 				<span className="ms-auto shrink-0 ps-2 text-xs text-muted">
-					{isBackgroundRefreshing
-						? LL.explore.updating()
-						: `${filteredServers.length} ${LL.explore.available()}`}
+					{!hideCount &&
+						(isBackgroundRefreshing
+							? LL.explore.updating()
+							: [
+									filteredServers.length,
+									search &&
+										LL.explore.filteredFrom({ total: totalCount }),
+									LL.explore.available(),
+								]
+									.filter(Boolean)
+									.join(' '))}
 				</span>
 			</div>
 		</>
