@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'react-hot-toast'
 import ReactGA from 'react-ga4'
-import { BsClock } from 'react-icons/bs'
-import { MdClear } from 'react-icons/md'
-import { FiInfo } from 'react-icons/fi'
+import { TbClock, TbInfoCircle, TbX } from 'react-icons/tb'
+
+import { useI18nContext } from '../../../i18n/i18n-react'
 import { Button } from '../../component/button/button'
 
 export function ShutdownTool() {
+	const { LL } = useI18nContext()
 	const [scheduledTime, setScheduledTime] = useState('')
 	const [scheduledDate, setScheduledDate] = useState('')
 	const [loading, setLoading] = useState(false)
@@ -87,105 +88,75 @@ export function ShutdownTool() {
 	}
 
 	return (
-		<div className="space-y-4">
-			<div className="border shadow-md bg-base-100 rounded-2xl border-base-300 overflow-hidden">
-				<div className="p-4 flex flex-col gap-4">
-					<div>
-						<label className="block mb-1.5 text-xs font-medium text-base-content/70">
-							Quick Presets{' '}
-						</label>
-						<div className="grid grid-cols-5 gap-1.5">
-							{[
-								{ label: '+15m', mins: 15 },
-								{ label: '+30m', mins: 30 },
-								{ label: '+1h', mins: 60 },
-								{ label: '+2h', mins: 120 },
-								{ label: '+3h', mins: 180 },
-							].map((preset) => (
-								<button
-									key={preset.label}
-									type="button"
-									onClick={() => applyQuickPreset(preset.mins)}
-									className="py-1.5 text-xs font-medium rounded-lg bg-base-200 border border-base-300 text-base-content/80 hover:bg-primary hover:text-primary-content hover:border-primary transition-all duration-150 cursor-pointer text-center"
-								>
-									{preset.label}
-								</button>
-							))}
-						</div>
-					</div>
-
-					<div className="grid grid-cols-2 gap-3.5">
-						<div>
-							<label className="block mb-1.5 text-xs font-medium text-base-content/70">
-								Target Date
-							</label>
-							<input
-								type="date"
-								value={scheduledDate}
-								onChange={(e) => setScheduledDate(e.target.value)}
-								className="w-full px-3 py-2 text-xs font-medium text-base-content bg-base-200 border border-base-300 rounded-xl focus:outline-none focus:border-error focus:ring-1 focus:ring-error transition-all"
-								min={new Date().toISOString().split('T')[0]}
-							/>
-						</div>
-
-						<div>
-							<label className="block mb-1.5 text-xs font-medium text-base-content/70">
-								Target Time
-							</label>
-							<input
-								type="time"
-								value={scheduledTime}
-								onChange={(e) => setScheduledTime(e.target.value)}
-								className="w-full px-3 py-2 text-xs font-medium text-base-content bg-base-200 border border-base-300 rounded-xl focus:outline-none focus:border-error focus:ring-1 focus:ring-error transition-all"
-							/>
-						</div>
-					</div>
-
-					<div className="grid grid-cols-2 gap-3 mt-1">
+		<div className="card-surface flex flex-col gap-4 p-4">
+			<div>
+				<p className="mb-1.5 text-xs font-medium text-muted">
+					{LL.toolbox.presets()}
+				</p>
+				<div className="grid grid-cols-5 gap-2">
+					{[15, 30, 60, 120, 180].map((minutes) => (
 						<Button
+							key={minutes}
 							size="sm"
-							onClick={handleClearAllShutdowns}
-							disabled={clearingAll}
-							className="rounded-xl"
+							onClick={() => applyQuickPreset(minutes)}
 						>
-							{clearingAll ? (
-								<span className="loading loading-spinner loading-xs" />
-							) : (
-								<>
-									<MdClear size={15} className="mr-1.5" />
-									Clear All Tasks
-								</>
-							)}
+							{minutes < 60
+								? LL.toolbox.minutes({ count: minutes })
+								: LL.toolbox.hours({ count: minutes / 60 })}
 						</Button>
-
-						<Button
-							size="sm"
-							onClick={handleScheduleShutdown}
-							disabled={loading}
-							className="flex items-center justify-center w-full py-2.5 text-xs font-semibold rounded-xl btn-error text-error-content transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer shadow-sm disabled:opacity-50"
-						>
-							{loading ? (
-								<span className="loading loading-spinner loading-xs" />
-							) : (
-								<>
-									<BsClock size={14} className="mr-1.5" />
-									Schedule Shutdown
-								</>
-							)}
-						</Button>
-					</div>
+					))}
 				</div>
 			</div>
 
-			<div className="flex items-start gap-2.5 p-3 rounded-xl bg-info/10 border border-info/20 text-info">
-				<FiInfo className="w-4 h-4 shrink-0 mt-0.5 text-info" />
-				<div className="text-xs">
-					<span className="font-semibold block text-info">Important Note</span>
-					<span className="text-info/80 text-[11px] leading-tight block mt-0.5">
-						Ensure all unsaved documents and files are saved before your
-						target shutdown time.
-					</span>
-				</div>
+			<div className="grid grid-cols-2 gap-3">
+				<label className="flex flex-col gap-1.5 text-xs font-medium text-muted">
+					{LL.toolbox.date()}
+					<input
+						type="date"
+						value={scheduledDate}
+						onChange={(e) => setScheduledDate(e.target.value)}
+						className="input field w-full text-sm text-base-content outline-none! focus:border-primary"
+						min={new Date().toISOString().split('T')[0]}
+					/>
+				</label>
+
+				<label className="flex flex-col gap-1.5 text-xs font-medium text-muted">
+					{LL.toolbox.time()}
+					<input
+						type="time"
+						value={scheduledTime}
+						onChange={(e) => setScheduledTime(e.target.value)}
+						className="input field w-full text-sm text-base-content outline-none! focus:border-primary"
+					/>
+				</label>
+			</div>
+
+			<p className="flex items-center gap-2 text-xs text-muted">
+				<TbInfoCircle size={16} className="shrink-0" />
+				{LL.toolbox.saveWork()}
+			</p>
+
+			<div className="grid grid-cols-2 gap-3">
+				<Button
+					size="md"
+					onClick={handleClearAllShutdowns}
+					disabled={clearingAll}
+					loading={clearingAll}
+				>
+					<TbX size={16} />
+					{LL.toolbox.clearAll()}
+				</Button>
+
+				<Button
+					size="md"
+					isPrimary
+					onClick={handleScheduleShutdown}
+					disabled={loading}
+					loading={loading}
+				>
+					<TbClock size={16} />
+					{LL.toolbox.schedule()}
+				</Button>
 			</div>
 		</div>
 	)

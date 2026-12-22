@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import ReactGA from 'react-ga4'
-import { FiChevronRight } from 'react-icons/fi'
-import { IoArrowBack } from 'react-icons/io5'
+import { TbArrowLeft, TbChevronRight } from 'react-icons/tb'
+
+import { useI18nContext } from '../../../i18n/i18n-react'
 import { tools, type ToolDefinition } from './tools.registry'
 
 export function ToolsPage() {
+	const { LL } = useI18nContext()
 	const [activeTool, setActiveTool] = useState<ToolDefinition | null>(null)
 
 	const currentPlatform = useMemo(() => {
@@ -41,80 +43,62 @@ export function ToolsPage() {
 	}
 
 	if (activeTool) {
-		return (
-			<div className="flex flex-col w-full h-full p-3 overflow-hidden bg-base-300">
-				<div className="flex flex-col w-full h-full max-w-2xl pb-0 mx-auto space-y-3">
-					<div className="flex items-center gap-3 shrink-0">
-						<button
-							type="button"
-							onClick={() => setActiveTool(null)}
-							className="btn btn-ghost btn-sm rounded-xl gap-1.5 text-base-content/70 hover:text-base-content"
-						>
-							<IoArrowBack size={16} />
-							<span>Back</span>
-						</button>
-						<div className="w-px h-4 bg-base-content/10" />
-						<div className="flex items-center gap-2">
-							<span className={`text-base ${activeTool.iconColor}`}>
-								{React.createElement(activeTool.icon)}
-							</span>
-							<h2 className="text-sm font-semibold text-base-content">
-								{activeTool.name}
-							</h2>
-						</div>
-					</div>
+		const ActiveTool = activeTool.component
 
-					<div className="flex-1 h-full min-h-0 overflow-hidden">
-						{React.createElement(activeTool.component)}
-					</div>
+		return (
+			<div className="flex h-full flex-col gap-3 px-8 pt-1 pb-4">
+				<div className="flex h-8 shrink-0 items-center gap-2">
+					<button
+						type="button"
+						onClick={() => setActiveTool(null)}
+						className="icon-btn -ms-1"
+						aria-label={LL.common.back()}
+						title={LL.common.back()}
+					>
+						<TbArrowLeft size={18} className="rtl:-scale-x-100" />
+					</button>
+					<h2 className="text-base font-semibold">
+						{LL.toolbox[activeTool.titleKey]()}
+					</h2>
+				</div>
+
+				<div className="min-h-0 flex-1 overflow-y-auto">
+					<ActiveTool />
 				</div>
 			</div>
 		)
 	}
 
 	return (
-		<div className="w-full h-full p-3 overflow-y-auto bg-base-300">
-			<div className="max-w-2xl pb-20 mx-auto space-y-4">
-				<div className="px-1">
-					<h1 className="text-base font-bold leading-tight text-base-content">
-						Tools
-					</h1>
-					<p className="text-xs text-base-content/60 mt-0.5">
-						System utilities and management tools
-					</p>
-				</div>
+		<div className="h-full overflow-y-auto px-8 pt-1 pb-4">
+			<h1 className="text-base font-semibold">{LL.nav.tools()}</h1>
+			<p className="mt-0.5 mb-4 text-xs text-muted">{LL.toolbox.subtitle()}</p>
 
-				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-					{availableTools.map((tool) => (
-						<button
-							key={tool.key}
-							type="button"
-							onClick={() => handleSelectTool(tool)}
-							className="flex items-center justify-between p-3 text-left transition-all duration-200 border shadow-sm cursor-pointer rounded-2xl bg-base-100 border-base-300 hover:shadow-md hover:border-primary/40 group"
-						>
-							<div className="flex items-center gap-3.5 min-w-0">
-								<div
-									className={`p-2.5 rounded-xl bg-base-200 group-hover:bg-primary/10 transition-colors ${tool.iconColor} shrink-0`}
-								>
-									{React.createElement(tool.icon, { size: 20 })}
-								</div>
-								<div className="min-w-0">
-									<h3 className="text-sm font-semibold leading-tight transition-colors text-base-content group-hover:text-primary">
-										{tool.name}
-									</h3>
-									<p className="mt-1 text-xs leading-snug text-base-content/60 line-clamp-2">
-										{tool.description}
-									</p>
-								</div>
-							</div>
+			<div className="card-surface divide-y divide-line overflow-hidden">
+				{availableTools.map((tool) => (
+					<button
+						key={tool.key}
+						type="button"
+						onClick={() => handleSelectTool(tool)}
+						className="flex w-full items-center gap-4 px-4 py-3.5 text-start transition-colors duration-150 hover:bg-base-200"
+					>
+						<tool.icon size={22} className="shrink-0 text-primary" />
 
-							<FiChevronRight
-								size={18}
-								className="text-base-content/30 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0 ml-2"
-							/>
-						</button>
-					))}
-				</div>
+						<span className="min-w-0 flex-1">
+							<span className="block text-sm font-medium">
+								{LL.toolbox[tool.titleKey]()}
+							</span>
+							<span className="mt-0.5 block text-xs text-muted">
+								{LL.toolbox[`${tool.titleKey}Hint`]()}
+							</span>
+						</span>
+
+						<TbChevronRight
+							size={18}
+							className="shrink-0 text-muted rtl:-scale-x-100"
+						/>
+					</button>
+				))}
 			</div>
 		</div>
 	)
