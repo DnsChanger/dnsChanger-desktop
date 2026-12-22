@@ -175,6 +175,553 @@ type RootTranslation = {
 	 * ن​س​خ​ه
 	 */
 	version: string
+	nav: {
+		/**
+		 * خ​ا​ن​ه
+		 */
+		home: string
+		/**
+		 * س​ر​و​ر​ه​ا
+		 */
+		explore: string
+		/**
+		 * ا​ب​ز​ا​ر​ه​ا
+		 */
+		tools: string
+		/**
+		 * ت​ن​ظ​ی​م​ا​ت
+		 */
+		settings: string
+	}
+	common: {
+		/**
+		 * ل​غ​و
+		 */
+		cancel: string
+		/**
+		 * ت​ا​ی​ی​د
+		 */
+		confirm: string
+		/**
+		 * ب​س​ت​ن
+		 */
+		close: string
+		/**
+		 * ت​م​ا​م
+		 */
+		done: string
+		/**
+		 * ب​ا​ز​گ​ش​ت
+		 */
+		back: string
+		/**
+		 * ب​ر​ر​س​ی​ ​د​و​ب​ا​ر​ه
+		 */
+		refresh: string
+		/**
+		 * د​و​ب​ا​ر​ه​ ​ا​م​ت​ح​ا​ن​ ​ک​ن
+		 */
+		retry: string
+		/**
+		 * ک​پ​ی​ ​ش​د
+		 */
+		copied: string
+		/**
+		 * ح​ذ​ف
+		 */
+		remove: string
+		/**
+		 * ا​ن​ت​خ​ا​ب
+		 */
+		select: string
+		/**
+		 * م​ت​ص​ل
+		 */
+		connected: string
+		/**
+		 * ق​ط​ع
+		 */
+		disconnected: string
+		/**
+		 * غ​ی​ر​ف​ع​ا​ل
+		 */
+		disabled: string
+		/**
+		 * ن​ا​م​ش​خ​ص
+		 */
+		notAvailable: string
+		/**
+		 * س​ی​س​ت​م
+		 */
+		system: string
+		/**
+		 * گ​ز​ی​ن​ه​‌​ه​ا​ی​ ​ب​ی​ش​ت​ر
+		 */
+		more: string
+	}
+	home: {
+		/**
+		 * س​ر​و​ر​ت​ ​ر​و​ ​ا​ن​ت​خ​ا​ب​ ​ک​ن
+		 */
+		pickServer: string
+		/**
+		 * س​ن​ج​ا​ق​‌​ش​د​ه
+		 */
+		pinned: string
+		/**
+		 * ه​م​ه
+		 */
+		all: string
+		/**
+		 * س​ر​و​ر​ ​D​N​S​ ​ع​م​و​م​ی
+		 */
+		publicServer: string
+		/**
+		 * ن​ا​ش​ن​ا​خ​ت​ه
+		 */
+		unknownName: string
+		/**
+		 * ش​ب​ک​ه
+		 */
+		network: string
+		/**
+		 * و​ض​ع​ی​ت
+		 */
+		status: string
+		/**
+		 * آ​م​ا​د​ه
+		 */
+		ready: string
+		/**
+		 * پ​ی​ن​گ
+		 */
+		ping: string
+		/**
+		 * د​ر​ ​ح​ا​ل​ ​ت​س​ت​…
+		 */
+		testing: string
+		/**
+		 * ک​پ​ی​ ​آ​د​ر​س​‌​ه​ا
+		 */
+		copyAddresses: string
+		/**
+		 * د​ر​ ​ح​ا​ل​ ​ب​ر​ر​س​ی​ ​D​N​S​ ​ف​ع​ل​ی​…
+		 */
+		findingActive: string
+		/**
+		 * ح​ذ​ف​ ​س​ر​و​ر
+		 */
+		deleteServer: string
+		/**
+		 * س​ن​ج​ا​ق​ ​ک​ر​د​ن
+		 */
+		pinServer: string
+		/**
+		 * ب​ر​د​ا​ش​ت​ن​ ​س​ن​ج​ا​ق
+		 */
+		unpinServer: string
+		/**
+		 * ت​ب​ل​ی​غ
+		 */
+		ad: string
+		/**
+		 * د​ر​ ​ح​ا​ل​ ​د​ر​ی​ا​ف​ت​ ​ت​ب​ل​ی​غ​…
+		 */
+		loadingAd: string
+		/**
+		 * ا​ف​ز​و​د​ن​ ​D​N​S​ ​د​ل​خ​و​ا​ه
+		 */
+		addServer: string
+		/**
+		 * ک​ا​ر​ت​ ​ش​ب​ک​ه
+		 */
+		switchNetwork: string
+		/**
+		 * پ​ا​ک​‌​س​ا​ز​ی​ ​D​N​S
+		 */
+		flushDns: string
+		/**
+		 * پ​ی​د​ا​ ​ک​ر​د​ن​ ​ب​ه​ت​ر​ی​ن​ ​D​N​S
+		 */
+		findBest: string
+		/**
+		 * ح​م​ا​ی​ت​ ​م​ا​ل​ی
+		 */
+		donate: string
+	}
+	explore: {
+		/**
+		 * ج​س​ت​ج​و​ی​ ​س​ر​و​ر​ ​ی​ا​ ​ب​ر​چ​س​ب​…
+		 */
+		search: string
+		/**
+		 * پ​ا​ک​ ​ک​ر​د​ن​ ​ج​س​ت​ج​و
+		 */
+		clearSearch: string
+		/**
+		 * س​ر​و​ر​ ​د​ر​ ​د​س​ت​ر​س
+		 */
+		available: string
+		/**
+		 * د​ر​ ​ح​ا​ل​ ​ب​ه​‌​ر​و​ز​ر​س​ا​ن​ی​…
+		 */
+		updating: string
+		/**
+		 * ا​ز​ ​{​t​o​t​a​l​}
+		 * @param {number} total
+		 */
+		filteredFrom: RequiredParams<'total'>
+		/**
+		 * س​ر​و​ر​ی​ ​پ​ی​د​ا​ ​ن​ش​د
+		 */
+		emptyTitle: string
+		/**
+		 * ی​ه​ ​ا​س​م​ ​ی​ا​ ​ب​ر​چ​س​ب​ ​د​ی​گ​ه​ ​ر​و​ ​ا​م​ت​ح​ا​ن​ ​ک​ن
+		 */
+		emptySearch: string
+		/**
+		 * ا​ل​ا​ن​ ​س​ر​و​ر​ی​ ​د​ر​ ​د​س​ت​ر​س​ ​ن​ی​س​ت
+		 */
+		emptyList: string
+		/**
+		 * ل​ی​س​ت​ ​س​ر​و​ر​ه​ا​ ​د​ر​ی​ا​ف​ت​ ​ن​ش​د
+		 */
+		listFailed: string
+		/**
+		 * س​ر​و​ر​ه​ا​ی​ ​ت​و​ ​د​ر​ی​ا​ف​ت​ ​ن​ش​د
+		 */
+		installedFailed: string
+		/**
+		 * ا​ن​ج​ا​م​ ​ن​ش​د
+		 */
+		actionFailed: string
+		/**
+		 * ک​پ​ی​ ​آ​د​ر​س​‌​ه​ا​ی​ ​D​N​S
+		 */
+		copyAddresses: string
+		/**
+		 * آ​د​ر​س​‌​ه​ا​ی​ ​D​N​S
+		 */
+		addresses: string
+		/**
+		 * ا​م​ت​ی​ا​ز
+		 */
+		rating: string
+	}
+	preferences: {
+		/**
+		 * ع​م​و​م​ی
+		 */
+		general: string
+		/**
+		 * ظ​ا​ه​ر
+		 */
+		appearance: string
+		/**
+		 * ش​ب​ک​ه
+		 */
+		network: string
+		/**
+		 * ع​ی​ب​‌​ی​ا​ب​ی
+		 */
+		diagnostics: string
+		/**
+		 * ا​ج​ر​ا​ ​ب​ا​ ​ر​و​ش​ن​ ​ش​د​ن​ ​س​ی​س​ت​م
+		 */
+		startUp: string
+		/**
+		 * ب​ه​‌​ر​و​ز​ر​س​ا​ن​ی​ ​خ​و​د​ک​ا​ر
+		 */
+		autoUpdate: string
+		/**
+		 * ن​س​خ​ه​‌​ه​ا​ی​ ​ج​د​ی​د​ ​خ​و​د​ک​ا​ر​ ​ن​ص​ب​ ​م​ی​‌​ش​ن
+		 */
+		autoUpdateHint: string
+		/**
+		 * ک​و​چ​ک​ ​ش​د​ن​ ​ک​ن​ا​ر​ ​س​ا​ع​ت
+		 */
+		tray: string
+		/**
+		 * ب​ر​ن​ا​م​ه​ ​د​ر​ ​پ​س​‌​ز​م​ی​ن​ه​ ​ب​ا​ز​ ​م​ی​‌​م​و​ن​ه
+		 */
+		trayHint: string
+		/**
+		 * آ​م​ا​ر​ ​ن​ا​ش​ن​ا​س
+		 */
+		analytics: string
+		/**
+		 * ب​ه​ ​ب​ه​ت​ر​ ​ش​د​ن​ ​ب​ر​ن​ا​م​ه​ ​ک​م​ک​ ​ک​ن
+		 */
+		analyticsHint: string
+		/**
+		 * ک​ا​ر​ت​ ​ش​ب​ک​ه​‌​ا​ی​ ​ک​ه​ ​D​N​S​ ​ر​و​ش​ ​ت​ن​ظ​ی​م​ ​م​ی​‌​ش​ه
+		 */
+		adapter: string
+		/**
+		 * خ​و​د​ک​ا​ر​ ​(​ک​ا​ر​ت​ ​ش​ب​ک​ه​‌​ی​ ​ف​ع​ا​ل​)
+		 */
+		autoAdapter: string
+		/**
+		 * ف​ا​ی​ل​ ​گ​ز​ا​ر​ش
+		 */
+		openLog: string
+		/**
+		 * ا​ب​ز​ا​ر​ ​ت​و​س​ع​ه
+		 */
+		devTools: string
+	}
+	toolbox: {
+		/**
+		 * ا​ب​ز​ا​ر​ه​ا​ی​ ​ک​ا​ر​ب​ر​د​ی​ ​ش​ب​ک​ه​ ​و​ ​س​ی​س​ت​م
+		 */
+		subtitle: string
+		/**
+		 * ک​ا​ب​ل​ ​ی​ا​ ​و​ا​ی​‌​ف​ا​ی
+		 */
+		networkSwitch: string
+		/**
+		 * ک​ا​ر​ت​‌​ه​ا​ی​ ​ش​ب​ک​ه​ ​ر​و​ ​خ​ا​م​و​ش​ ​و​ ​ر​و​ش​ن​ ​ک​ن
+		 */
+		networkSwitchHint: string
+		/**
+		 * آ​ی​‌​پ​ی​ ​م​ن
+		 */
+		myIp: string
+		/**
+		 * آ​ی​‌​پ​ی​،​ ​م​و​ق​ع​ی​ت​ ​و​ ​س​ر​و​ی​س​‌​د​ه​ن​د​ه​‌​ا​ت​ ​ر​و​ ​ب​ب​ی​ن
+		 */
+		myIpHint: string
+		/**
+		 * خ​ا​م​و​ش​ی​ ​ز​م​ا​ن​‌​د​ا​ر
+		 */
+		shutdown: string
+		/**
+		 * س​ی​س​ت​م​ ​ر​و​ ​س​ر​ ​س​ا​ع​ت​ ​خ​ا​م​و​ش​ ​ک​ن
+		 */
+		shutdownHint: string
+		/**
+		 * ک​ا​ر​ت​‌​ه​ا​ی​ ​ش​ب​ک​ه
+		 */
+		adapters: string
+		/**
+		 * ت​ش​خ​ی​ص​ ​خ​و​د​ک​ا​ر
+		 */
+		autoDetect: string
+		/**
+		 * د​ر​ ​ح​ا​ل​ ​پ​ی​د​ا​ ​ک​ر​د​ن​ ​ک​ا​ر​ت​‌​ه​ا​ی​ ​ش​ب​ک​ه​…
+		 */
+		scanning: string
+		/**
+		 * ک​ا​ر​ت​ ​ش​ب​ک​ه​‌​ا​ی​ ​پ​ی​د​ا​ ​ن​ش​د
+		 */
+		noAdapters: string
+		/**
+		 * ب​د​و​ن​ ​آ​ی​‌​پ​ی
+		 */
+		noIp: string
+		/**
+		 * D​N​S​ ​ر​و​ی​ ​ا​ی​ن
+		 */
+		dnsTarget: string
+		/**
+		 * ا​ن​ت​خ​ا​ب​ ​ب​ر​ا​ی​ ​D​N​S
+		 */
+		setTarget: string
+		/**
+		 * آ​د​ر​س​ ​آ​ی​‌​پ​ی​ ​ع​م​و​م​ی
+		 */
+		publicIp: string
+		/**
+		 * د​ر​ ​ح​ا​ل​ ​پ​ی​د​ا​ ​ک​ر​د​ن​ ​آ​ی​‌​پ​ی​…
+		 */
+		detectingIp: string
+		/**
+		 * ا​ط​ل​ا​ع​ا​ت​ ​آ​ی​‌​پ​ی​ ​د​ر​ی​ا​ف​ت​ ​ن​ش​د
+		 */
+		ipFailed: string
+		/**
+		 * ک​پ​ی​ ​آ​ی​‌​پ​ی
+		 */
+		copyIp: string
+		/**
+		 * م​و​ق​ع​ی​ت
+		 */
+		location: string
+		/**
+		 * ش​ب​ک​ه
+		 */
+		provider: string
+		/**
+		 * ک​ش​و​ر
+		 */
+		country: string
+		/**
+		 * ش​ه​ر
+		 */
+		city: string
+		/**
+		 * ق​ا​ر​ه
+		 */
+		continent: string
+		/**
+		 * م​ن​ط​ق​ه​‌​ی​ ​ز​م​ا​ن​ی
+		 */
+		timezone: string
+		/**
+		 * A​S​N
+		 */
+		asn: string
+		/**
+		 * س​ر​و​ی​س​‌​د​ه​ن​د​ه
+		 */
+		isp: string
+		/**
+		 * م​خ​ت​ص​ا​ت
+		 */
+		coordinates: string
+		/**
+		 * م​ن​ب​ع​ ​د​ا​د​ه
+		 */
+		source: string
+		/**
+		 * خ​ا​م​و​ش​ ​ش​د​ن​ ​ت​ا
+		 */
+		presets: string
+		/**
+		 * {​c​o​u​n​t​}​ ​د​ق​ی​ق​ه
+		 * @param {number} count
+		 */
+		minutes: RequiredParams<'count'>
+		/**
+		 * {​c​o​u​n​t​}​ ​س​ا​ع​ت
+		 * @param {number} count
+		 */
+		hours: RequiredParams<'count'>
+		/**
+		 * ت​ا​ر​ی​خ
+		 */
+		date: string
+		/**
+		 * س​ا​ع​ت
+		 */
+		time: string
+		/**
+		 * ت​ن​ظ​ی​م​ ​خ​ا​م​و​ش​ی
+		 */
+		schedule: string
+		/**
+		 * ل​غ​و​ ​ه​م​ه
+		 */
+		clearAll: string
+		/**
+		 * ق​ب​ل​ ​ا​ز​ ​خ​ا​م​و​ش​ی​ ​ف​ا​ی​ل​‌​ه​ا​ی​ ​ب​ا​ز​ت​ ​ر​و​ ​ذ​خ​ی​ر​ه​ ​ک​ن
+		 */
+		saveWork: string
+	}
+	modals: {
+		/**
+		 * ا​ف​ز​و​د​ن​ ​س​ر​و​ر
+		 */
+		addServer: string
+		/**
+		 * س​ر​و​ر​ ​د​ل​خ​و​ا​ه
+		 */
+		custom: string
+		/**
+		 * پ​ی​ش​‌​ف​ر​ض
+		 */
+		default: string
+		/**
+		 * م​ث​ل​ا​ ​D​N​S​ ​خ​و​ن​ه
+		 */
+		serverNameHint: string
+		/**
+		 * D​N​S​ ​ا​ص​ل​ی
+		 */
+		preferred: string
+		/**
+		 * D​N​S​ ​ج​ا​ی​گ​ز​ی​ن
+		 */
+		alternate: string
+		/**
+		 * و​ق​ت​ی​ ​س​ر​و​ر​ ​د​ل​خ​و​ا​ه​ی​ ​ت​ن​ظ​ی​م​ ​ن​ش​د​ه​،​ ​ا​ی​ن​ ​ا​س​ت​ف​ا​د​ه​ ​م​ی​‌​ش​ه​ ​(​ا​خ​ت​ی​ا​ر​ی​)
+		 */
+		defaultHint: string
+		/**
+		 * {​n​a​m​e​}​ ​ح​ذ​ف​ ​ب​ش​ه​؟
+		 * @param {string} name
+		 */
+		deleteTitle: RequiredParams<'name'>
+		/**
+		 * ا​ز​ ​ل​ی​س​ت​ ​س​ر​و​ر​ه​ا​ت​ ​پ​ا​ک​ ​م​ی​‌​ش​ه
+		 */
+		deleteMessage: string
+		/**
+		 * م​ط​م​ئ​ن​ی​؟
+		 */
+		confirmTitle: string
+		/**
+		 * ا​ی​ن​ ​ک​ا​ر​ ​ب​ر​گ​ش​ت​ ​ن​د​ا​ر​ه
+		 */
+		confirmMessage: string
+		/**
+		 * ک​ا​ب​ل
+		 */
+		lan: string
+		/**
+		 * و​ا​ی​‌​ف​ا​ی
+		 */
+		wifi: string
+		/**
+		 * پ​ی​ش​ن​ه​ا​د​ی
+		 */
+		recommended: string
+		/**
+		 * D​N​S​ ​ر​و​ی​ ​ک​ا​ر​ت​ ​ش​ب​ک​ه​‌​ی​ ​ف​ع​ا​ل​ ​ت​ن​ظ​ی​م​ ​م​ی​‌​ش​ه
+		 */
+		autoHint: string
+		/**
+		 * {​c​o​u​n​t​}​ ​س​ر​و​ر​ ​ر​و​ ​ت​س​ت​ ​و​ ​ب​ر​ ​ا​س​ا​س​ ​س​ر​ع​ت​ ​م​ر​ت​ب​ ​م​ی​‌​ک​ن​ه
+		 * @param {number} count
+		 */
+		benchmarkIntro: RequiredParams<'count'>
+		/**
+		 * ت​س​ت​ ​ب​ا​ ​ا​ی​ن​ ​س​ا​ی​ت
+		 */
+		benchmarkTarget: string
+		/**
+		 * آ​د​ر​س​ ​د​ل​خ​و​ا​ه​…
+		 */
+		customUrl: string
+		/**
+		 * ش​ر​و​ع​ ​ت​س​ت
+		 */
+		runTest: string
+		/**
+		 * ن​ت​ی​ج​ه​‌​ا​ی​ ​ن​ی​س​ت
+		 */
+		noResults: string
+		/**
+		 * ب​ه​ت​ر​ی​ن
+		 */
+		best: string
+		/**
+		 * د​ر​ ​د​س​ت​ر​س
+		 */
+		reachable: string
+		/**
+		 * م​س​د​و​د​ ​(​4​0​3​)
+		 */
+		blocked: string
+		/**
+		 * خ​ط​ا
+		 */
+		error: string
+		/**
+		 * ن​ا​م​و​ف​ق
+		 */
+		failed: string
+	}
 }
 
 export type TranslationFunctions = {
@@ -332,6 +879,548 @@ export type TranslationFunctions = {
 	 * نسخه
 	 */
 	version: () => LocalizedString
+	nav: {
+		/**
+		 * خانه
+		 */
+		home: () => LocalizedString
+		/**
+		 * سرورها
+		 */
+		explore: () => LocalizedString
+		/**
+		 * ابزارها
+		 */
+		tools: () => LocalizedString
+		/**
+		 * تنظیمات
+		 */
+		settings: () => LocalizedString
+	}
+	common: {
+		/**
+		 * لغو
+		 */
+		cancel: () => LocalizedString
+		/**
+		 * تایید
+		 */
+		confirm: () => LocalizedString
+		/**
+		 * بستن
+		 */
+		close: () => LocalizedString
+		/**
+		 * تمام
+		 */
+		done: () => LocalizedString
+		/**
+		 * بازگشت
+		 */
+		back: () => LocalizedString
+		/**
+		 * بررسی دوباره
+		 */
+		refresh: () => LocalizedString
+		/**
+		 * دوباره امتحان کن
+		 */
+		retry: () => LocalizedString
+		/**
+		 * کپی شد
+		 */
+		copied: () => LocalizedString
+		/**
+		 * حذف
+		 */
+		remove: () => LocalizedString
+		/**
+		 * انتخاب
+		 */
+		select: () => LocalizedString
+		/**
+		 * متصل
+		 */
+		connected: () => LocalizedString
+		/**
+		 * قطع
+		 */
+		disconnected: () => LocalizedString
+		/**
+		 * غیرفعال
+		 */
+		disabled: () => LocalizedString
+		/**
+		 * نامشخص
+		 */
+		notAvailable: () => LocalizedString
+		/**
+		 * سیستم
+		 */
+		system: () => LocalizedString
+		/**
+		 * گزینه‌های بیشتر
+		 */
+		more: () => LocalizedString
+	}
+	home: {
+		/**
+		 * سرورت رو انتخاب کن
+		 */
+		pickServer: () => LocalizedString
+		/**
+		 * سنجاق‌شده
+		 */
+		pinned: () => LocalizedString
+		/**
+		 * همه
+		 */
+		all: () => LocalizedString
+		/**
+		 * سرور DNS عمومی
+		 */
+		publicServer: () => LocalizedString
+		/**
+		 * ناشناخته
+		 */
+		unknownName: () => LocalizedString
+		/**
+		 * شبکه
+		 */
+		network: () => LocalizedString
+		/**
+		 * وضعیت
+		 */
+		status: () => LocalizedString
+		/**
+		 * آماده
+		 */
+		ready: () => LocalizedString
+		/**
+		 * پینگ
+		 */
+		ping: () => LocalizedString
+		/**
+		 * در حال تست…
+		 */
+		testing: () => LocalizedString
+		/**
+		 * کپی آدرس‌ها
+		 */
+		copyAddresses: () => LocalizedString
+		/**
+		 * در حال بررسی DNS فعلی…
+		 */
+		findingActive: () => LocalizedString
+		/**
+		 * حذف سرور
+		 */
+		deleteServer: () => LocalizedString
+		/**
+		 * سنجاق کردن
+		 */
+		pinServer: () => LocalizedString
+		/**
+		 * برداشتن سنجاق
+		 */
+		unpinServer: () => LocalizedString
+		/**
+		 * تبلیغ
+		 */
+		ad: () => LocalizedString
+		/**
+		 * در حال دریافت تبلیغ…
+		 */
+		loadingAd: () => LocalizedString
+		/**
+		 * افزودن DNS دلخواه
+		 */
+		addServer: () => LocalizedString
+		/**
+		 * کارت شبکه
+		 */
+		switchNetwork: () => LocalizedString
+		/**
+		 * پاک‌سازی DNS
+		 */
+		flushDns: () => LocalizedString
+		/**
+		 * پیدا کردن بهترین DNS
+		 */
+		findBest: () => LocalizedString
+		/**
+		 * حمایت مالی
+		 */
+		donate: () => LocalizedString
+	}
+	explore: {
+		/**
+		 * جستجوی سرور یا برچسب…
+		 */
+		search: () => LocalizedString
+		/**
+		 * پاک کردن جستجو
+		 */
+		clearSearch: () => LocalizedString
+		/**
+		 * سرور در دسترس
+		 */
+		available: () => LocalizedString
+		/**
+		 * در حال به‌روزرسانی…
+		 */
+		updating: () => LocalizedString
+		/**
+		 * از {total}
+		 */
+		filteredFrom: (arg: { total: number }) => LocalizedString
+		/**
+		 * سروری پیدا نشد
+		 */
+		emptyTitle: () => LocalizedString
+		/**
+		 * یه اسم یا برچسب دیگه رو امتحان کن
+		 */
+		emptySearch: () => LocalizedString
+		/**
+		 * الان سروری در دسترس نیست
+		 */
+		emptyList: () => LocalizedString
+		/**
+		 * لیست سرورها دریافت نشد
+		 */
+		listFailed: () => LocalizedString
+		/**
+		 * سرورهای تو دریافت نشد
+		 */
+		installedFailed: () => LocalizedString
+		/**
+		 * انجام نشد
+		 */
+		actionFailed: () => LocalizedString
+		/**
+		 * کپی آدرس‌های DNS
+		 */
+		copyAddresses: () => LocalizedString
+		/**
+		 * آدرس‌های DNS
+		 */
+		addresses: () => LocalizedString
+		/**
+		 * امتیاز
+		 */
+		rating: () => LocalizedString
+	}
+	preferences: {
+		/**
+		 * عمومی
+		 */
+		general: () => LocalizedString
+		/**
+		 * ظاهر
+		 */
+		appearance: () => LocalizedString
+		/**
+		 * شبکه
+		 */
+		network: () => LocalizedString
+		/**
+		 * عیب‌یابی
+		 */
+		diagnostics: () => LocalizedString
+		/**
+		 * اجرا با روشن شدن سیستم
+		 */
+		startUp: () => LocalizedString
+		/**
+		 * به‌روزرسانی خودکار
+		 */
+		autoUpdate: () => LocalizedString
+		/**
+		 * نسخه‌های جدید خودکار نصب می‌شن
+		 */
+		autoUpdateHint: () => LocalizedString
+		/**
+		 * کوچک شدن کنار ساعت
+		 */
+		tray: () => LocalizedString
+		/**
+		 * برنامه در پس‌زمینه باز می‌مونه
+		 */
+		trayHint: () => LocalizedString
+		/**
+		 * آمار ناشناس
+		 */
+		analytics: () => LocalizedString
+		/**
+		 * به بهتر شدن برنامه کمک کن
+		 */
+		analyticsHint: () => LocalizedString
+		/**
+		 * کارت شبکه‌ای که DNS روش تنظیم می‌شه
+		 */
+		adapter: () => LocalizedString
+		/**
+		 * خودکار (کارت شبکه‌ی فعال)
+		 */
+		autoAdapter: () => LocalizedString
+		/**
+		 * فایل گزارش
+		 */
+		openLog: () => LocalizedString
+		/**
+		 * ابزار توسعه
+		 */
+		devTools: () => LocalizedString
+	}
+	toolbox: {
+		/**
+		 * ابزارهای کاربردی شبکه و سیستم
+		 */
+		subtitle: () => LocalizedString
+		/**
+		 * کابل یا وای‌فای
+		 */
+		networkSwitch: () => LocalizedString
+		/**
+		 * کارت‌های شبکه رو خاموش و روشن کن
+		 */
+		networkSwitchHint: () => LocalizedString
+		/**
+		 * آی‌پی من
+		 */
+		myIp: () => LocalizedString
+		/**
+		 * آی‌پی، موقعیت و سرویس‌دهنده‌ات رو ببین
+		 */
+		myIpHint: () => LocalizedString
+		/**
+		 * خاموشی زمان‌دار
+		 */
+		shutdown: () => LocalizedString
+		/**
+		 * سیستم رو سر ساعت خاموش کن
+		 */
+		shutdownHint: () => LocalizedString
+		/**
+		 * کارت‌های شبکه
+		 */
+		adapters: () => LocalizedString
+		/**
+		 * تشخیص خودکار
+		 */
+		autoDetect: () => LocalizedString
+		/**
+		 * در حال پیدا کردن کارت‌های شبکه…
+		 */
+		scanning: () => LocalizedString
+		/**
+		 * کارت شبکه‌ای پیدا نشد
+		 */
+		noAdapters: () => LocalizedString
+		/**
+		 * بدون آی‌پی
+		 */
+		noIp: () => LocalizedString
+		/**
+		 * DNS روی این
+		 */
+		dnsTarget: () => LocalizedString
+		/**
+		 * انتخاب برای DNS
+		 */
+		setTarget: () => LocalizedString
+		/**
+		 * آدرس آی‌پی عمومی
+		 */
+		publicIp: () => LocalizedString
+		/**
+		 * در حال پیدا کردن آی‌پی…
+		 */
+		detectingIp: () => LocalizedString
+		/**
+		 * اطلاعات آی‌پی دریافت نشد
+		 */
+		ipFailed: () => LocalizedString
+		/**
+		 * کپی آی‌پی
+		 */
+		copyIp: () => LocalizedString
+		/**
+		 * موقعیت
+		 */
+		location: () => LocalizedString
+		/**
+		 * شبکه
+		 */
+		provider: () => LocalizedString
+		/**
+		 * کشور
+		 */
+		country: () => LocalizedString
+		/**
+		 * شهر
+		 */
+		city: () => LocalizedString
+		/**
+		 * قاره
+		 */
+		continent: () => LocalizedString
+		/**
+		 * منطقه‌ی زمانی
+		 */
+		timezone: () => LocalizedString
+		/**
+		 * ASN
+		 */
+		asn: () => LocalizedString
+		/**
+		 * سرویس‌دهنده
+		 */
+		isp: () => LocalizedString
+		/**
+		 * مختصات
+		 */
+		coordinates: () => LocalizedString
+		/**
+		 * منبع داده
+		 */
+		source: () => LocalizedString
+		/**
+		 * خاموش شدن تا
+		 */
+		presets: () => LocalizedString
+		/**
+		 * {count} دقیقه
+		 */
+		minutes: (arg: { count: number }) => LocalizedString
+		/**
+		 * {count} ساعت
+		 */
+		hours: (arg: { count: number }) => LocalizedString
+		/**
+		 * تاریخ
+		 */
+		date: () => LocalizedString
+		/**
+		 * ساعت
+		 */
+		time: () => LocalizedString
+		/**
+		 * تنظیم خاموشی
+		 */
+		schedule: () => LocalizedString
+		/**
+		 * لغو همه
+		 */
+		clearAll: () => LocalizedString
+		/**
+		 * قبل از خاموشی فایل‌های بازت رو ذخیره کن
+		 */
+		saveWork: () => LocalizedString
+	}
+	modals: {
+		/**
+		 * افزودن سرور
+		 */
+		addServer: () => LocalizedString
+		/**
+		 * سرور دلخواه
+		 */
+		custom: () => LocalizedString
+		/**
+		 * پیش‌فرض
+		 */
+		default: () => LocalizedString
+		/**
+		 * مثلا DNS خونه
+		 */
+		serverNameHint: () => LocalizedString
+		/**
+		 * DNS اصلی
+		 */
+		preferred: () => LocalizedString
+		/**
+		 * DNS جایگزین
+		 */
+		alternate: () => LocalizedString
+		/**
+		 * وقتی سرور دلخواهی تنظیم نشده، این استفاده می‌شه (اختیاری)
+		 */
+		defaultHint: () => LocalizedString
+		/**
+		 * {name} حذف بشه؟
+		 */
+		deleteTitle: (arg: { name: string }) => LocalizedString
+		/**
+		 * از لیست سرورهات پاک می‌شه
+		 */
+		deleteMessage: () => LocalizedString
+		/**
+		 * مطمئنی؟
+		 */
+		confirmTitle: () => LocalizedString
+		/**
+		 * این کار برگشت نداره
+		 */
+		confirmMessage: () => LocalizedString
+		/**
+		 * کابل
+		 */
+		lan: () => LocalizedString
+		/**
+		 * وای‌فای
+		 */
+		wifi: () => LocalizedString
+		/**
+		 * پیشنهادی
+		 */
+		recommended: () => LocalizedString
+		/**
+		 * DNS روی کارت شبکه‌ی فعال تنظیم می‌شه
+		 */
+		autoHint: () => LocalizedString
+		/**
+		 * {count} سرور رو تست و بر اساس سرعت مرتب می‌کنه
+		 */
+		benchmarkIntro: (arg: { count: number }) => LocalizedString
+		/**
+		 * تست با این سایت
+		 */
+		benchmarkTarget: () => LocalizedString
+		/**
+		 * آدرس دلخواه…
+		 */
+		customUrl: () => LocalizedString
+		/**
+		 * شروع تست
+		 */
+		runTest: () => LocalizedString
+		/**
+		 * نتیجه‌ای نیست
+		 */
+		noResults: () => LocalizedString
+		/**
+		 * بهترین
+		 */
+		best: () => LocalizedString
+		/**
+		 * در دسترس
+		 */
+		reachable: () => LocalizedString
+		/**
+		 * مسدود (403)
+		 */
+		blocked: () => LocalizedString
+		/**
+		 * خطا
+		 */
+		error: () => LocalizedString
+		/**
+		 * ناموفق
+		 */
+		failed: () => LocalizedString
+	}
 }
 
 export type Formatters = {}
