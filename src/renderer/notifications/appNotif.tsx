@@ -1,6 +1,5 @@
 import toast from 'react-hot-toast'
-import { BiErrorAlt } from 'react-icons/bi'
-import { TiInputChecked } from 'react-icons/ti'
+import { TbAlertCircle, TbCircleCheck } from 'react-icons/tb'
 
 export function appNotif(
 	title: string,
@@ -10,30 +9,22 @@ export function appNotif(
 	return toast.custom(
 		(t) => (
 			<div
-				className={`${t.visible ? 'animate-enter' : 'animate-leave'} max-w-md w-full bg-base-300 shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-base-200 ring-opacity-5`}
+				className={`card-surface pointer-events-auto flex w-full max-w-sm items-start gap-3 px-4 py-3 transition-opacity duration-150 ${t.visible ? 'opacity-100' : 'opacity-0'}`}
 			>
-				<div className="flex-1 w-0 p-4">
-					<div className="flex items-start">
-						<div className="flex-shrink-0 pt-0.5">
-							{type === 'SUCCESS' ? (
-								<TiInputChecked size={50} className={'text-green-500'} />
-							) : (
-								<BiErrorAlt size={50} className={'text-red-500'} />
-							)}
-						</div>
-						<div className="flex-1 ml-3">
-							<p className="text-sm font-medium ">{title}</p>
-							<p className="mt-1 text-sm text-gray-600 dark:text-gray-500">
-								{msg}
-							</p>
-						</div>
-					</div>
+				{type === 'SUCCESS' ? (
+					<TbCircleCheck size={22} className="shrink-0 text-success" />
+				) : (
+					<TbAlertCircle size={22} className="shrink-0 text-error" />
+				)}
+				<div className="min-w-0">
+					<p className="text-sm font-semibold">{title}</p>
+					<p className="mt-0.5 text-xs text-muted">{msg}</p>
 				</div>
 			</div>
 		),
 		{
 			position: 'top-center',
-			duration: 200,
+			duration: 2500,
 		}
 	)
 }

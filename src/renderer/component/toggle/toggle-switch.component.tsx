@@ -1,7 +1,10 @@
+import { cn } from '../../utils/cn'
+
 interface ToggleSwitchProps {
 	enabled: boolean
 	disabled?: boolean
 	loading?: boolean
+	label?: string
 	onToggle: () => void
 }
 
@@ -9,30 +12,29 @@ export const ToggleSwitch = ({
 	enabled,
 	disabled = false,
 	loading = false,
+	label,
 	onToggle,
 }: ToggleSwitchProps) => {
-	const getTrackStyle = () => {
-		if (enabled) {
-			return 'bg-primary'
-		}
-
-		return 'bg-base-300'
-	}
-
 	return (
-		<div
-			className={`
-				w-10 h-6 relative rounded-full transition-colors duration-200
-				${getTrackStyle()} cursor-pointer
-				${disabled || loading ? 'cursor-not-allowed opacity-70' : ''}
-				${!disabled && !loading ? 'active:scale-95' : ''}`}
-			onClick={disabled || loading ? undefined : onToggle}
+		<button
+			type="button"
+			role="switch"
+			aria-checked={enabled}
+			aria-label={label}
+			disabled={disabled || loading}
+			onClick={onToggle}
+			className={cn(
+				'relative h-6 w-10 shrink-0 rounded-full transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60',
+				enabled ? 'bg-primary' : 'bg-base-content/25'
+			)}
 		>
 			<span
-				className={`absolute w-4 h-4 bg-white rounded-full shadow-sm top-1 left-1 transition-transform duration-300 ease-out ${
-					enabled ? 'translate-x-4' : 'translate-x-0'
-				} ${loading ? 'animate-bounce' : ''}`}
+				className={cn(
+					'absolute top-1 start-1 h-4 w-4 rounded-full bg-white transition-transform duration-200 ease-out',
+					enabled && 'translate-x-4 rtl:-translate-x-4',
+					loading && 'animate-pulse'
+				)}
 			/>
-		</div>
+		</button>
 	)
 }

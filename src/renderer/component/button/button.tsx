@@ -1,48 +1,46 @@
 import type React from 'react'
-import { IoReload } from 'react-icons/io5'
+
+import { cn } from '../../utils/cn'
 
 interface ButtonProps {
 	onClick?: () => void
 	disabled?: boolean
 	className?: string
-	style?: React.CSSProperties
-	icon?: React.ReactNode
 	loading?: boolean
-	loadingText?: React.ReactNode
 	type?: 'button' | 'submit' | 'reset'
-	fullWidth?: boolean
-	rounded?: 'sm' | 'md' | 'lg' | 'xl' | 'full'
 	children?: React.ReactNode
 	isPrimary?: boolean
 	size: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
-	ref?: any
+	label?: string
 }
-export function Button(prop: ButtonProps) {
-	const sizes: Record<string, string> = {
-		xs: 'btn-xs',
-		sm: 'btn-sm',
-		md: 'btn-md',
-		lg: 'btn-lg',
-		xl: 'btn-xl',
-	}
 
+const sizes: Record<ButtonProps['size'], string> = {
+	xs: 'btn-xs',
+	sm: 'btn-sm',
+	md: 'btn-md',
+	lg: 'btn-lg',
+	xl: 'btn-xl',
+}
+
+export function Button(prop: ButtonProps) {
 	return (
 		<button
 			type={prop.type || 'button'}
 			onClick={prop.onClick}
 			disabled={prop.disabled}
-			className={`btn cursor-pointer ${prop.fullWidth ? 'full-width' : ''} ${prop.className} ${prop.rounded ? `rounded-${prop.rounded}` : ''} ${prop.isPrimary ? 'btn-primary text-white' : ''} ${sizes[prop.size] || 'btn-md'} active:!translate-y-0`}
-			style={prop.style}
-			ref={prop.ref}
+			aria-label={prop.label}
+			className={cn(
+				'btn font-medium active:translate-y-0!',
+				sizes[prop.size],
+				prop.isPrimary && 'btn-primary',
+				prop.className
+			)}
 		>
-			{prop.loading
-				? prop.loadingText || (
-						<div className="flex items-center gap-1">
-							<IoReload size={18} className="animate-spin" />
-							{/* <span className="text-xs">wait...</span> */}
-						</div>
-					)
-				: prop.children}
+			{prop.loading ? (
+				<span className="loading loading-spinner loading-xs" />
+			) : (
+				prop.children
+			)}
 		</button>
 	)
 }

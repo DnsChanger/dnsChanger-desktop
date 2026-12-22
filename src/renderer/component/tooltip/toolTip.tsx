@@ -1,24 +1,22 @@
 import type { ReactNode } from 'react'
 
-type Position =
-	| 'top'
-	| 'right'
-	| 'bottom'
-	| 'left'
-	| 'bottom-right'
-	| 'bottom-left'
-	| 'top-right'
-	| 'top-left'
+import { cn } from '../../utils/cn'
 
 interface TooltipProps {
 	children: ReactNode
-	content: ReactNode | null
-	position?: Position
+	content: string | null
+	position?: 'left' | 'right' | 'bottom'
 }
 
-const Tooltip = ({ children, content }: TooltipProps) => {
+const positions = {
+	left: 'tooltip-left',
+	right: 'tooltip-right',
+	bottom: 'tooltip-bottom',
+}
+
+const Tooltip = ({ children, content, position = 'left' }: TooltipProps) => {
 	return (
-		<div className="tooltip tooltip-left" data-tip={content}>
+		<div className={cn('tooltip', positions[position])} data-tip={content}>
 			{children}
 		</div>
 	)

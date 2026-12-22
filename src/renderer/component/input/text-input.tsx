@@ -105,7 +105,7 @@ export const TextInput = memo(function TextInput({
 		onKeyDown,
 		dir: direction,
 		placeholder: placeholder || '',
-		className: `input w-full text-[14px] ${sizes[size]} rounded-xl !outline-none transition-all duration-300 focus:ring-1 focus:ring-blue-500/20 focus:border-primary font-light ${className}`,
+		className: `input field w-full text-sm font-normal! outline-none! transition-colors duration-150 focus:border-primary ${sizes[size]} ${className}`,
 		onChange: handleChange,
 		maxLength,
 		autoComplete,

@@ -1,0 +1,87 @@
+/* A: the colors the app always had, with clearer card edges. */
+@plugin "daisyui/theme" {
+	name: "light";
+	default: true;
+	color-scheme: light;
+	--color-base-100: #ffffff;
+	--color-base-200: #f8f8f8;
+	--color-base-300: #eeeeee;
+	--color-base-content: #18181b;
+	--color-primary: #422ad5;
+	--color-primary-content: #e0e7ff;
+	--color-secondary: #5b5b66;
+	--color-secondary-content: #ffffff;
+	--color-accent: #422ad5;
+	--color-accent-content: #e0e7ff;
+	--color-neutral: #09090b;
+	--color-neutral-content: #e4e4e7;
+	--color-info: #422ad5;
+	--color-info-content: #e0e7ff;
+	--color-success: #008a5e;
+	--color-success-content: #ffffff;
+	--color-warning: #a86c06;
+	--color-warning-content: #ffffff;
+	--color-error: #c83a4d;
+	--color-error-content: #ffffff;
+	--radius-selector: 0.375rem;
+	--radius-field: 0.625rem;
+	--radius-box: 0.875rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
+}
+
+@plugin "daisyui/theme" {
+	name: "dark";
+	prefersdark: true;
+	color-scheme: dark;
+	--color-base-100: #1d232a;
+	--color-base-200: #28303a;
+	--color-base-300: #15191e;
+	--color-base-content: #ecf9ff;
+	--color-primary: #605dff;
+	--color-primary-content: #edf1fe;
+	--color-secondary: #98a2ae;
+	--color-secondary-content: #15191e;
+	--color-accent: #605dff;
+	--color-accent-content: #edf1fe;
+	--color-neutral: #323b46;
+	--color-neutral-content: #ecf9ff;
+	--color-info: #605dff;
+	--color-info-content: #edf1fe;
+	--color-success: #00d390;
+	--color-success-content: #004c39;
+	--color-warning: #e0ae52;
+	--color-warning-content: #2a1d03;
+	--color-error: #ef7a87;
+	--color-error-content: #33070f;
+	--radius-selector: 0.375rem;
+	--radius-field: 0.625rem;
+	--radius-box: 0.875rem;
+	--border: 1px;
+	--depth: 0;
+	--noise: 0;
+}
+
+:root {
+	--line: #dedede;
+	--power-edge-width: 8px;
+	--power-bg: #ffffff;
+	--power-fg: #18181b;
+	--power-edge: #e4e4e4;
+	--power-on-bg: #33dca6;
+	--power-on-fg: #004c39;
+	--power-on-edge: #bff0de;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--line: #2f3842;
+		--power-bg: #1d232a;
+		--power-fg: #ecf9ff;
+		--power-edge: #1a2026;
+		--power-on-bg: #04ae79;
+		--power-on-fg: #00291f;
+		--power-on-edge: #113f35;
+	}
+}
