@@ -67,7 +67,7 @@ starts
 echo '== rpm =='
 start fedora:latest
 inside 'dnf install -y -q /old/*.rpm >/dev/null
-dnf install -y -q xorg-x11-server-Xvfb xorg-x11-xauth util-linux >/dev/null'
+dnf install -y -q xorg-x11-server-Xvfb xorg-x11-xauth util-linux systemd diffutils >/dev/null'
 seed
 inside 'dnf install --nogpgcheck -y /new/*.rpm'
 inside "test \"\$(rpm -qa 'dnschanger*' | wc -l)\" = 1
