@@ -60,6 +60,7 @@ const eng: Translation = {
 		settings: 'Settings',
 	},
 	common: {
+		auto: 'Auto',
 		cancel: 'Cancel',
 		confirm: 'Confirm',
 		close: 'Close',
@@ -163,7 +164,7 @@ const eng: Translation = {
 		isp: 'Provider',
 		coordinates: 'Coordinates',
 		source: 'Data source',
-		presets: 'Turn off in',
+		presets: 'Quick times',
 		minutes: '{count} min',
 		hours: '{count} h',
 		date: 'Date',

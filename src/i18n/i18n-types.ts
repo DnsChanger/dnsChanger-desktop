@@ -195,6 +195,10 @@ type RootTranslation = {
 	}
 	common: {
 		/**
+		 * خ​و​د​ک​ا​ر
+		 */
+		auto: string
+		/**
 		 * ل​غ​و
 		 */
 		cancel: string
@@ -297,7 +301,7 @@ type RootTranslation = {
 		 */
 		ping: string
 		/**
-		 * د​ر​ ​ح​ا​ل​ ​ت​س​ت​…
+		 * ت​س​ت​…
 		 */
 		testing: string
 		/**
@@ -584,7 +588,7 @@ type RootTranslation = {
 		 */
 		source: string
 		/**
-		 * خ​ا​م​و​ش​ ​ش​د​ن​ ​ت​ا
+		 * ز​م​ا​ن​‌​ه​ا​ی​ ​آ​م​ا​د​ه
 		 */
 		presets: string
 		/**
@@ -899,6 +903,10 @@ export type TranslationFunctions = {
 	}
 	common: {
 		/**
+		 * خودکار
+		 */
+		auto: () => LocalizedString
+		/**
 		 * لغو
 		 */
 		cancel: () => LocalizedString
@@ -1001,7 +1009,7 @@ export type TranslationFunctions = {
 		 */
 		ping: () => LocalizedString
 		/**
-		 * در حال تست…
+		 * تست…
 		 */
 		testing: () => LocalizedString
 		/**
@@ -1287,7 +1295,7 @@ export type TranslationFunctions = {
 		 */
 		source: () => LocalizedString
 		/**
-		 * خاموش شدن تا
+		 * زمان‌های آماده
 		 */
 		presets: () => LocalizedString
 		/**
