@@ -279,6 +279,18 @@ type RootTranslation = {
 		/**
 		 * س​ر​و​ر​ ​D​N​S​ ​ع​م​و​م​ی
 		 */
+		/**
+		 * Switch server
+		 */
+		switchServer: string
+		/**
+		 * Not active
+		 */
+		notActive: string
+		/**
+		 * Second address
+		 */
+		secondAddress: string
 		publicServer: string
 		/**
 		 * ن​ا​ش​ن​ا​خ​ت​ه
@@ -991,6 +1003,18 @@ export type TranslationFunctions = {
 		/**
 		 * سرور DNS عمومی
 		 */
+		/**
+		 * Switch server
+		 */
+		switchServer: () => LocalizedString
+		/**
+		 * Not active
+		 */
+		notActive: () => LocalizedString
+		/**
+		 * Second address
+		 */
+		secondAddress: () => LocalizedString
 		publicServer: () => LocalizedString
 		/**
 		 * ناشناخته

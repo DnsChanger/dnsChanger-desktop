@@ -18,6 +18,7 @@
 
 @theme inline {
 	--color-line: var(--line);
+	--color-well: var(--well);
 	--color-muted: color-mix(in oklab, var(--color-base-content) 66%, transparent);
 	--font-sans: Inter, "Segoe UI", Tahoma, sans-serif;
 	--font-brand: balooTamma, "Segoe UI", Tahoma, sans-serif;
@@ -84,6 +85,12 @@ img {
 		border: 1px solid var(--line);
 		border-radius: var(--radius-box);
 		background-color: var(--color-base-100);
+	}
+
+	/* The home screen has no borders: surfaces alone separate things. */
+	.home .card-surface {
+		border-color: transparent;
+		border-radius: 1rem;
 	}
 
 	.power {

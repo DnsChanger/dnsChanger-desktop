@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
-import { TbCopy, TbRefresh } from 'react-icons/tb'
+import { TbCheck, TbCopy, TbRefresh } from 'react-icons/tb'
 
 const icon = '/icons/icon.png'
 
@@ -7,6 +7,7 @@ import { useI18nContext } from '../../../../i18n/i18n-react'
 import { serversContext } from '../../../context/servers.context'
 import { getPingIcon } from '../../../utils/icons.util'
 import { cn } from '../../../utils/cn'
+import { connectionState } from '../../../utils/connection'
 
 import { DeleteButtonComponent } from '../../buttons/delete-btn.component'
 import { ToggleButtonComponent } from '../../buttons/togglePin-btn.component'
@@ -27,8 +28,8 @@ interface InfoTileProps {
 
 function InfoTile({ title, children, action }: InfoTileProps) {
 	return (
-		<div className="min-w-0 rounded-field bg-base-200 px-3 pt-1.5 pb-2.5">
-			<div className="flex h-7 items-center justify-between text-xs text-muted">
+		<div className="h-17 min-w-0 rounded-xl bg-well px-3 pt-1.5">
+			<div className="flex h-7 items-center justify-between text-[11px] text-muted">
 				{title}
 				{action}
 			</div>
@@ -106,7 +107,9 @@ export function ServerInfoCardComponent({ loadingCurrentActive }: Prop) {
 		)
 	}
 
-	const isConnected = servers.currentActive?.key === servers.selected.key
+	const state = connectionState(servers.currentActive?.key, servers.selected.key)
+	const isConnected = state === 'on'
+	const secondAddress = servers.selected.servers?.[1]
 	const isWindows = window.os.os === 'win32'
 	const network = servers.network === 'Auto' ? LL.common.auto() : servers.network
 	const addresses = servers.selected.servers?.join(', ') || ''
@@ -116,7 +119,7 @@ export function ServerInfoCardComponent({ loadingCurrentActive }: Prop) {
 			<div className="flex h-full flex-col p-4">
 				<div className="flex items-center justify-between gap-3">
 					<div className="flex min-w-0 items-center gap-3">
-						<div className="shrink-0 rounded-field bg-base-200 p-2">
+						<div className="shrink-0 rounded-xl bg-well p-2">
 							<img
 								src={`./servers-icon/${servers.selected.avatar}`}
 								alt=""
@@ -144,11 +147,13 @@ export function ServerInfoCardComponent({ loadingCurrentActive }: Prop) {
 						)}
 					>
 						<span className="h-2 w-2 rounded-full bg-current" />
-						{isConnected ? LL.common.connected() : LL.common.disconnected()}
+						{state === 'on' && LL.common.connected()}
+						{state === 'off' && LL.common.disconnected()}
+						{state === 'other' && LL.home.notActive()}
 					</div>
 				</div>
 
-				<div className="mt-3 grid grid-cols-[1fr_1fr_1.45fr] gap-2">
+				<div className="mt-3 grid grid-cols-[90px_90px_minmax(0,1fr)] gap-2">
 					<InfoTile title={isWindows ? LL.home.network() : LL.home.status()}>
 						<span className="truncate" title={servers.network}>
 							{isWindows ? network : LL.home.ready()}
@@ -185,35 +190,43 @@ export function ServerInfoCardComponent({ loadingCurrentActive }: Prop) {
 						)}
 					</InfoTile>
 
-					<InfoTile
-						title="DNS"
-						action={
-							copied ? (
-								<span className="text-success">{LL.common.copied()}</span>
-							) : (
-								<button
-									type="button"
-									aria-label={LL.home.copyAddresses()}
-									title={LL.home.copyAddresses()}
-									onClick={() => {
-										navigator.clipboard.writeText(addresses)
-										setCopied(true)
-									}}
-									className="icon-btn -me-1.5"
-								>
-									<TbCopy size={14} />
-								</button>
-							)
-						}
-					>
+					<InfoTile title="DNS">
 						<span dir="ltr" className="truncate" title={addresses}>
 							{servers.selected.servers[0]}
 						</span>
+
+						{copied ? (
+							<TbCheck
+								size={14}
+								className="shrink-0 text-success"
+								aria-label={LL.common.copied()}
+							/>
+						) : (
+							<button
+								type="button"
+								aria-label={LL.home.copyAddresses()}
+								title={LL.home.copyAddresses()}
+								onClick={() => {
+									navigator.clipboard.writeText(addresses)
+									setCopied(true)
+								}}
+								className="icon-btn h-5! w-5!"
+							>
+								<TbCopy size={14} />
+							</button>
+						)}
 					</InfoTile>
 				</div>
 
 				<div className="mt-auto flex items-center justify-between text-xs text-muted">
-					<span>{servers.selected.type}</span>
+					<span className="min-w-0 truncate">
+						{secondAddress && (
+							<>
+								{LL.home.secondAddress()}{' '}
+								<span dir="ltr">{secondAddress}</span>
+							</>
+						)}
+					</span>
 					<div className="-me-1.5 flex items-center gap-1">
 						<DeleteButtonComponent />
 						<ToggleButtonComponent />

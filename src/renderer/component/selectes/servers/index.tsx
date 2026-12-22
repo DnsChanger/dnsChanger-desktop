@@ -18,7 +18,7 @@ export function ServersListSelectComponent() {
 	return (
 		<select
 			aria-label={LL.home.pickServer()}
-			className="select w-full cursor-pointer border-line bg-base-100 font-medium"
+			className="select w-full cursor-pointer rounded-[14px] border-transparent bg-base-100 font-medium shadow-none"
 			onChange={(data) => onChange(data.target.value)}
 		>
 			<option value={'default'} selected={selectedDef} disabled={true}>

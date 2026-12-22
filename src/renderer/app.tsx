@@ -155,7 +155,7 @@ function BottomNavigation({ currentPath, onNavigate }: BottomNavigationProps) {
 
 	return (
 		<nav
-			className="grid h-16 shrink-0 grid-cols-4 items-center border-t border-line bg-base-100 px-4"
+			className="grid h-16 shrink-0 grid-cols-4 items-center bg-base-100 px-4"
 			dir={locale === 'fa' ? 'rtl' : 'ltr'}
 		>
 			{pages.map((page) => {

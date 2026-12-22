@@ -67,7 +67,7 @@ export function HomePage() {
 				setNetwork,
 			}}
 		>
-			<div className="h-full overflow-hidden">
+			<div className="home h-full overflow-hidden">
 				<div className="flex h-full items-start px-8 pt-5">
 					{/* Connect Button */}
 					<div className="flex justify-center pt-12 w-45 max-w-45">
@@ -75,7 +75,7 @@ export function HomePage() {
 					</div>
 
 					<div className="relative flex flex-col gap-2 px-1 ml-auto w-96">
-						<div className="flex absolute -left-11 -top-6 flex-col gap-2 pt-18.5">
+						<div className="flex absolute -left-12 top-12 flex-col gap-2">
 							<AddCustomDnsButton />
 
 							{osType === 'win32' && <InterfacesDialogButtonComponent />}

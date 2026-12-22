@@ -1,9 +1,10 @@
-import { useContext, useMemo, useState } from 'react'
+import { useContext, useState } from 'react'
 import ReactGA from 'react-ga4'
 import { TbLoader2, TbPower } from 'react-icons/tb'
 
 import { useI18nContext } from '../../../i18n/i18n-react'
 import { cn } from '../../utils/cn'
+import { connectionState } from '../../utils/connection'
 import { serversContext } from '../../context/servers.context'
 import { appNotif } from '../../notifications/appNotif'
 
@@ -13,20 +14,18 @@ export function ConnectButtonComponent() {
 
 	const [loading, setLoading] = useState(false)
 
-	const isConnected = useMemo(
-		() =>
-			!!servers.currentActive &&
-			servers.currentActive.key === servers.selected?.key,
-		[servers.currentActive, servers.selected]
-	)
+	const state = connectionState(servers.currentActive?.key, servers.selected?.key)
+	const isConnected = state === 'on'
 
 	const statusText = loading
 		? isConnected
 			? LL.disconnecting()
 			: LL.connecting()
-		: isConnected
-			? LL.common.connected()
-			: LL.common.disconnected()
+		: {
+				on: LL.common.connected(),
+				off: LL.common.disconnected(),
+				other: LL.home.switchServer(),
+			}[state]
 
 	async function handleClick() {
 		if (loading) return
@@ -79,14 +78,17 @@ export function ConnectButtonComponent() {
 				onClick={handleClick}
 				disabled={loading}
 				aria-label={statusText}
-				data-on={isConnected && !loading}
+				data-on={isConnected}
 				className="power flex h-32 w-32 items-center justify-center rounded-full transition-colors duration-200 active:scale-97 disabled:pointer-events-none"
 			>
 				{loading ? (
 					<TbLoader2
 						size={56}
 						strokeWidth={1.5}
-						className="animate-spin-slow"
+						className={cn(
+							'animate-spin-slow',
+							!isConnected && 'text-primary'
+						)}
 					/>
 				) : (
 					<TbPower size={56} strokeWidth={1.5} />
@@ -96,11 +98,22 @@ export function ConnectButtonComponent() {
 			<p
 				className={cn(
 					'mt-6 w-42 min-w-42 truncate text-lg font-semibold',
-					isConnected && !loading ? 'text-success' : 'text-muted'
+					loading ? 'text-primary' : isConnected ? 'text-success' : 'text-muted'
 				)}
 			>
 				{statusText}
 			</p>
+
+			{state === 'other' && !loading && (
+				<p className="mt-1 flex w-42 items-center justify-center gap-1.5 text-xs text-muted">
+					<span className="h-2 w-2 shrink-0 rounded-full bg-success" />
+					<span className="truncate">
+						{LL.pages.home.connected({
+							currentActive: servers.currentActive?.name ?? '',
+						})}
+					</span>
+				</p>
+			)}
 		</div>
 	)
 }
