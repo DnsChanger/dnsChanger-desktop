@@ -1,3 +1,4 @@
-// Used by the gateway added next.
-#[allow(dead_code)]
 mod adapters;
+mod dns;
+
+pub use dns::WindowsDnsGateway;

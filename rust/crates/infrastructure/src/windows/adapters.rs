@@ -87,7 +87,11 @@ unsafe fn read_list(mut next: *const IP_ADAPTER_ADDRESSES_LH) -> Vec<Adapter> {
 
 /// # Safety
 /// `text` must be a null-terminated UTF-16 string.
-unsafe fn wide_to_string(text: *const u16) -> String {
+pub(super) unsafe fn wide_to_string(text: *const u16) -> String {
+    if text.is_null() {
+        return String::new();
+    }
+
     // SAFETY: guaranteed by the caller.
     unsafe {
         let length = (0..).take_while(|&index| *text.add(index) != 0).count();
