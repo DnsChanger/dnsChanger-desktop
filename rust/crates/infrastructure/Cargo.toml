@@ -12,3 +12,6 @@ serde_json = "1.0.157"
 
 [dev-dependencies]
 uuid = { version = "1.29.3", features = ["v4"] }
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock", "Win32_System_LibraryLoader", "Win32_System_Registry"] }
