@@ -23,7 +23,7 @@ struct LegacyServer {
     name: String,
 
     #[serde(deserialize_with = "or_default")]
-    servers: Vec<String>,
+    servers: Vec<Option<String>>,
 
     #[serde(deserialize_with = "or_default")]
     avatar: String,
@@ -99,6 +99,7 @@ fn server(legacy: LegacyServer) -> Server {
     for address in legacy
         .servers
         .iter()
+        .flatten()
         .filter_map(|text| text.trim().parse().ok())
     {
         match address {
