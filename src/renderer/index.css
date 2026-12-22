@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* The colors. Change this one line to try another file of ./palettes. */
+/* The colors, one set per theme. */
 @import "./palettes/a-original.css";
 
 @plugin "daisyui" {
