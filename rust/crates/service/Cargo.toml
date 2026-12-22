@@ -1,0 +1,14 @@
+[package]
+name = "dnsc-service"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+dnsc-core = { version = "3.0.0", path = "../core" }
+dnsc-infrastructure = { version = "3.0.0", path = "../infrastructure" }
+tokio = { version = "1.55.0", features = ["rt", "sync", "macros"] }
+
+[target."cfg(windows)".dependencies]
+windows-service = "0.8.1"
