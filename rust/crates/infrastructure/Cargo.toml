@@ -24,3 +24,6 @@ reqwest = { version = "0.13.5", default-features = false, features = ["blocking"
 # Linux: rustls reads the system certificates, so one AppImage works across distributions.
 [target."cfg(not(windows))".dependencies]
 reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "rustls", "system-proxy"] }
+
+[target."cfg(target_os = \"linux\")".dependencies]
+libc = "0.2"

@@ -2,6 +2,8 @@
 mod host;
 #[cfg(windows)]
 mod install;
+#[cfg(target_os = "linux")]
+mod linux;
 
 #[cfg(windows)]
 const SERVICE_NAME: &str = "DnsChangerService";
@@ -38,7 +40,12 @@ fn main() -> std::process::ExitCode {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+fn main() -> std::process::ExitCode {
+    linux::main()
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 fn main() {
-    eprintln!("Only Windows is supported so far");
+    eprintln!("This system is not supported yet");
 }

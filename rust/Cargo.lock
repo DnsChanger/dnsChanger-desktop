@@ -825,6 +825,7 @@ version = "3.0.0"
 dependencies = [
  "base64 0.23.1",
  "dnsc-core",
+ "libc",
  "reqwest",
  "serde",
  "serde_json",

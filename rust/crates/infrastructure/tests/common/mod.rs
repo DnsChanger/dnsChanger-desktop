@@ -1,5 +1,8 @@
 //! A recording stand-in for the Linux command-line tools.
 
+// Each test file uses only part of this.
+#![allow(dead_code)]
+
 use std::cell::RefCell;
 use std::collections::HashMap;
 

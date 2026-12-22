@@ -3,8 +3,13 @@
 
 pub mod adapters;
 pub mod gateway;
+pub mod network;
 pub mod nmcli;
 pub mod resolved;
+pub mod service_install;
+pub mod session;
+#[cfg(target_os = "linux")]
+pub mod socket;
 pub mod state;
 pub mod tool;
 

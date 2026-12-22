@@ -131,6 +131,20 @@ jobs:
             --config "target.'cfg(unix)'.runner='sudo -E'" \
             --test linux_round_trip -- --ignored --test-threads=1
 
+      - name: Service round trip
+        run: |
+          cargo build --manifest-path rust/Cargo.toml --release -p dnsc-service
+          sudo rust/target/release/dnsc-service install
+          sleep 2
+          run() {
+            cargo test --manifest-path rust/Cargo.toml -p dnsc-infrastructure \
+              --test linux_service_round_trip "$@"
+          }
+          run a_user_without -- --ignored
+          run --config "target.'cfg(unix)'.runner='sudo -E'" the_installed_service -- --ignored
+          sudo rust/target/release/dnsc-service uninstall
+          journalctl -u dnschanger --no-pager | tail -20
+
       - name: Packages
         run: cd rust/crates/app && npx tauri build
 

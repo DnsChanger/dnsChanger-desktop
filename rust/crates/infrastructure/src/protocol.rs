@@ -1,8 +1,20 @@
 //! What the app and the service say to each other: one JSON line each way per connection.
 
+use std::io::{BufRead, BufReader, Read, Write};
+use std::sync::Arc;
+use std::time::Duration;
+
 use dnsc_core::error::DnsError;
 use dnsc_core::privileged::Operation;
 use serde::{Deserialize, Serialize};
+use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
+
+/// Raised when the messages change, so the app knows to replace an older service.
+pub const VERSION: u32 = 1;
+
+const MAX_LINE: u64 = 4096;
+
+const CLIENT_LIMIT: Duration = Duration::from_secs(5);
 
 /// Carries an operation to the service.
 pub trait Channel {
@@ -100,4 +112,53 @@ impl Response {
             Some(_) => DnsError::Os(self.code),
         })
     }
+}
+
+/// The app's half: sends the request and reads the reply.
+pub(crate) fn exchange(
+    mut stream: impl Read + Write,
+    operation: &Operation,
+) -> std::io::Result<Result<(), SendError>> {
+    let mut line = serde_json::to_vec(&Request::from(operation))?;
+    line.push(b'\n');
+    stream.write_all(&line)?;
+
+    let mut reply = String::new();
+    BufReader::new(stream.take(MAX_LINE)).read_line(&mut reply)?;
+
+    let response: Response = serde_json::from_str(&reply)?;
+
+    Ok(response.into_result().map_err(SendError::Dns))
+}
+
+/// The service's half: answers the one request of a connection.
+pub(crate) async fn answer<S, H>(server: &mut S, handler: &Arc<H>) -> std::io::Result<()>
+where
+    S: AsyncRead + AsyncWrite + Unpin,
+    H: Fn(Operation) -> Result<(), DnsError> + Send + Sync + 'static,
+{
+    let mut line = String::new();
+
+    {
+        let mut reader = tokio::io::BufReader::new((&mut *server).take(MAX_LINE));
+        tokio::time::timeout(CLIENT_LIMIT, reader.read_line(&mut line)).await??;
+    }
+
+    let request: Request = serde_json::from_str(&line)?;
+    let handler = Arc::clone(handler);
+    let result = tokio::task::spawn_blocking(move || handler(request.into())).await?;
+
+    let mut reply = serde_json::to_vec(&Response::from(result))?;
+    reply.push(b'\n');
+
+    tokio::time::timeout(CLIENT_LIMIT, async {
+        server.write_all(&reply).await?;
+        server.flush().await?;
+
+        // Wait for the client to close, so disconnecting cannot cut off the reply.
+        let _ = server.read(&mut [0u8; 1]).await;
+
+        std::io::Result::Ok(())
+    })
+    .await?
 }

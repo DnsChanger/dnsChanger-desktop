@@ -1,0 +1,14 @@
+[Unit]
+Description=DNS Changer service
+After=NetworkManager.service systemd-resolved.service
+
+[Service]
+ExecStart=/usr/lib/dnschanger/dnsc-service run
+RuntimeDirectory=dnschanger
+StateDirectory=dnschanger
+Restart=on-failure
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

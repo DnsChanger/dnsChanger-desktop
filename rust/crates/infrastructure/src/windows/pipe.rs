@@ -2,7 +2,6 @@
 
 use std::fs::{File, OpenOptions};
 use std::future::Future;
-use std::io::{BufRead, BufReader, Read, Write};
 use std::os::windows::fs::OpenOptionsExt;
 use std::os::windows::io::AsRawHandle;
 use std::sync::Arc;
@@ -10,7 +9,6 @@ use std::time::{Duration, Instant};
 
 use dnsc_core::error::DnsError;
 use dnsc_core::privileged::Operation;
-use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt};
 use tokio::net::windows::named_pipe::{NamedPipeServer, ServerOptions};
 use windows_sys::Win32::Foundation::LocalFree;
 use windows_sys::Win32::Security::Authorization::{
@@ -19,7 +17,7 @@ use windows_sys::Win32::Security::Authorization::{
 use windows_sys::Win32::Security::{PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES};
 use windows_sys::Win32::System::Pipes::GetNamedPipeServerSessionId;
 
-use crate::protocol::{Channel, Request, Response};
+use crate::protocol::{Channel, answer, exchange};
 
 pub use crate::protocol::SendError;
 
@@ -36,10 +34,6 @@ const PIPE_SECURITY: &str = "D:(A;;GA;;;SY)(A;;GA;;;BA)(A;;0x12019b;;;IU)";
 
 /// Lets a server check who is calling, never act as them.
 const SECURITY_IDENTIFICATION: u32 = 0x0001_0000;
-
-const MAX_LINE: u64 = 4096;
-
-const CLIENT_LIMIT: Duration = Duration::from_secs(5);
 
 const BUSY_LIMIT: Duration = Duration::from_secs(20);
 
@@ -113,19 +107,6 @@ fn open(pipe: &str) -> Result<File, SendError> {
     }
 }
 
-fn exchange(mut file: File, operation: &Operation) -> std::io::Result<Result<(), SendError>> {
-    let mut line = serde_json::to_vec(&Request::from(operation))?;
-    line.push(b'\n');
-    file.write_all(&line)?;
-
-    let mut reply = String::new();
-    BufReader::new(file.take(MAX_LINE)).read_line(&mut reply)?;
-
-    let response: Response = serde_json::from_str(&reply)?;
-
-    Ok(response.into_result().map_err(SendError::Dns))
-}
-
 /// Serves one client at a time until `stop` resolves.
 pub async fn serve<H>(pipe: &str, handler: H, stop: impl Future<Output = ()>) -> std::io::Result<()>
 where
@@ -147,36 +128,6 @@ where
 
         server.disconnect()?;
     }
-}
-
-async fn answer<H>(server: &mut NamedPipeServer, handler: &Arc<H>) -> std::io::Result<()>
-where
-    H: Fn(Operation) -> Result<(), DnsError> + Send + Sync + 'static,
-{
-    let mut line = String::new();
-
-    {
-        let mut reader = tokio::io::BufReader::new((&mut *server).take(MAX_LINE));
-        tokio::time::timeout(CLIENT_LIMIT, reader.read_line(&mut line)).await??;
-    }
-
-    let request: Request = serde_json::from_str(&line)?;
-    let handler = Arc::clone(handler);
-    let result = tokio::task::spawn_blocking(move || handler(request.into())).await?;
-
-    let mut reply = serde_json::to_vec(&Response::from(result))?;
-    reply.push(b'\n');
-
-    tokio::time::timeout(CLIENT_LIMIT, async {
-        server.write_all(&reply).await?;
-        server.flush().await?;
-
-        // Wait for the client to close, so disconnecting cannot cut off the reply.
-        let _ = server.read(&mut [0u8; 1]).await;
-
-        std::io::Result::Ok(())
-    })
-    .await?
 }
 
 fn create(pipe: &str) -> std::io::Result<NamedPipeServer> {
