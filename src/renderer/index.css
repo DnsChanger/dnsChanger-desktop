@@ -88,8 +88,9 @@ img {
 		background-color: var(--color-base-100);
 	}
 
-	/* The home screen has no borders: surfaces alone separate things. */
-	.home .card-surface {
+	/* Home and Explore have no borders: surfaces alone separate things. */
+	.home .card-surface,
+	.explore .card-surface {
 		border-color: transparent;
 		border-radius: 1rem;
 	}

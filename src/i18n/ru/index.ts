@@ -107,6 +107,11 @@ const ru: Translation = {
 		donate: 'Поддержать',
 	},
 	explore: {
+		tabAll: 'Все',
+		tabMine: 'Добавленные',
+		addToList: 'Добавить в мой список',
+		removeFromList: 'Убрать из моего списка',
+		notRated: 'Без оценки',
 		search: 'Поиск по имени или тегу…',
 		clearSearch: 'Очистить поиск',
 		available: 'серверов доступно',

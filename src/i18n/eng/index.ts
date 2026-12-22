@@ -107,6 +107,11 @@ const eng: Translation = {
 		donate: 'Donate',
 	},
 	explore: {
+		tabAll: 'All',
+		tabMine: 'Added',
+		addToList: 'Add to my list',
+		removeFromList: 'Remove from my list',
+		notRated: 'Not rated',
 		search: 'Search servers or tags…',
 		clearSearch: 'Clear search',
 		available: 'servers available',

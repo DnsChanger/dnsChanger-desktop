@@ -2,61 +2,80 @@ import { TbRefresh, TbSearch, TbX } from 'react-icons/tb'
 
 import { useI18nContext } from '../../../i18n/i18n-react'
 import type { Server } from '../../../shared/interfaces/server.interface'
-import { TextInput } from '../input/text-input'
+import { cn } from '../../utils/cn'
+import type { ExploreTab } from '../../utils/explore'
 import { BenchmarkDnsButtonComponent } from '../buttons/benchmark-dns-btn.component'
 import { HomeToolButton } from '../buttons/home-tool-btn.component'
 
 export interface ExploreHeaderProps {
 	search: string
 	onSearchChange: (value: string) => void
-	onClearSearch: () => void
+	tab: ExploreTab
+	onTabChange: (tab: ExploreTab) => void
+	tags: string[]
 	isInitialLoading: boolean
 	isBackgroundRefreshing: boolean
 	onReload: () => void
 	filteredServers: Server[]
-	totalServersCount: number
 }
 
 export function ExploreHeaderComponent({
 	search,
 	onSearchChange,
-	onClearSearch,
+	tab,
+	onTabChange,
+	tags,
 	isInitialLoading,
 	isBackgroundRefreshing,
 	onReload,
 	filteredServers,
-	totalServersCount,
 }: ExploreHeaderProps) {
 	const { LL } = useI18nContext()
 
+	const tabs: { id: string; label: string; value: ExploreTab }[] = [
+		{ id: 'all', label: LL.explore.tabAll(), value: { kind: 'all' } },
+		{ id: 'mine', label: LL.explore.tabMine(), value: { kind: 'mine' } },
+		...tags.map((tag) => ({
+			id: `tag:${tag}`,
+			label: tag,
+			value: { kind: 'tag', tag } as const,
+		})),
+	]
+
+	const activeId = tab.kind === 'tag' ? `tag:${tab.tag}` : tab.kind
+
 	return (
-		<div className="shrink-0 border-y border-line bg-base-100 px-4 py-3">
-			<div className="flex items-center gap-2">
-				<div className="relative flex-1">
-					<TbSearch
-						size={16}
-						className="pointer-events-none absolute start-3 top-1/2 z-1 -translate-y-1/2 text-muted"
-					/>
-					<TextInput
+		<>
+			<div className="flex shrink-0 items-center gap-2">
+				<label className="flex h-9 flex-1 items-center gap-2 rounded-xl bg-base-100 px-3 text-muted focus-within:outline-2 focus-within:outline-primary">
+					<TbSearch size={16} className="shrink-0" />
+
+					<input
 						type="text"
-						className="ps-9 pe-9"
+						className="min-w-0 flex-1 bg-transparent text-[13px] text-base-content outline-none!"
 						placeholder={LL.explore.search()}
 						value={search}
-						onChange={(value) => onSearchChange(value)}
+						onChange={(e) => onSearchChange(e.target.value)}
 						disabled={isInitialLoading}
 					/>
+
 					{search && (
 						<button
-							onClick={onClearSearch}
-							className="icon-btn absolute end-1.5 top-1/2 z-1 -translate-y-1/2"
+							type="button"
+							onClick={() => onSearchChange('')}
+							className="icon-btn -me-1.5"
 							aria-label={LL.explore.clearSearch()}
 						>
 							<TbX size={16} />
 						</button>
 					)}
-				</div>
+				</label>
 
-				<HomeToolButton label={LL.common.refresh()} onClick={onReload}>
+				<HomeToolButton
+					label={LL.common.refresh()}
+					onClick={onReload}
+					tooltip="bottom"
+				>
 					<TbRefresh
 						size={17}
 						className={
@@ -67,26 +86,35 @@ export function ExploreHeaderComponent({
 					/>
 				</HomeToolButton>
 
-				<BenchmarkDnsButtonComponent servers={filteredServers} />
+				<BenchmarkDnsButtonComponent servers={filteredServers} tooltip="bottom" />
 			</div>
 
-			<div className="mt-2 flex h-4 items-center justify-between px-1 text-xs text-muted">
-				{isInitialLoading ? (
-					<span className="skeleton h-3 w-36 bg-base-200" />
-				) : (
-					<span className="flex items-center gap-1">
-						<span className="font-semibold text-base-content">
-							{filteredServers.length}
-						</span>
-						{search && LL.explore.filteredFrom({ total: totalServersCount })}{' '}
-						{LL.explore.available()}
-					</span>
-				)}
+			<div className="flex h-7 shrink-0 items-center gap-1">
+				<div className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]">
+					{tabs.map((item) => (
+						<button
+							key={item.id}
+							type="button"
+							aria-pressed={item.id === activeId}
+							onClick={() => onTabChange(item.value)}
+							className={cn(
+								'h-7 shrink-0 rounded-lg px-3 text-xs font-medium transition-colors',
+								item.id === activeId
+									? 'bg-base-100 text-base-content'
+									: 'text-muted hover:text-base-content'
+							)}
+						>
+							{item.label}
+						</button>
+					))}
+				</div>
 
-				{isBackgroundRefreshing && (
-					<span className="text-primary">{LL.explore.updating()}</span>
-				)}
+				<span className="ms-auto shrink-0 ps-2 text-xs text-muted">
+					{isBackgroundRefreshing
+						? LL.explore.updating()
+						: `${filteredServers.length} ${LL.explore.available()}`}
+				</span>
 			</div>
-		</div>
+		</>
 	)
 }

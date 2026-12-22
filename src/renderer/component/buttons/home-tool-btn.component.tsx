@@ -6,13 +6,20 @@ interface Props {
 	label: string
 	disabled?: boolean
 	onClick: () => void
+	tooltip?: 'left' | 'bottom'
 	children: ReactNode
 }
 
 /** One of the round-cornered tools beside the server card. */
-export function HomeToolButton({ label, disabled, onClick, children }: Props) {
+export function HomeToolButton({
+	label,
+	disabled,
+	onClick,
+	tooltip = 'left',
+	children,
+}: Props) {
 	return (
-		<Tooltip content={label} position="left">
+		<Tooltip content={label} position={tooltip}>
 			<button
 				type="button"
 				aria-label={label}

@@ -107,6 +107,11 @@ const fa: BaseTranslation = {
 		donate: 'حمایت مالی',
 	},
 	explore: {
+		tabAll: 'همه',
+		tabMine: 'اضافه‌شده‌ها',
+		addToList: 'افزودن به لیست من',
+		removeFromList: 'حذف از لیست من',
+		notRated: 'بدون امتیاز',
 		search: 'جستجوی سرور یا برچسب…',
 		clearSearch: 'پاک کردن جستجو',
 		available: 'سرور در دسترس',

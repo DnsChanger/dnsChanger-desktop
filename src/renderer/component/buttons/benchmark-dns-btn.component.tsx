@@ -8,9 +8,10 @@ import { HomeToolButton } from './home-tool-btn.component'
 
 interface Props {
 	servers: Server[]
+	tooltip?: 'left' | 'bottom'
 }
 
-export function BenchmarkDnsButtonComponent({ servers }: Props) {
+export function BenchmarkDnsButtonComponent({ servers, tooltip }: Props) {
 	const { LL } = useI18nContext()
 	const [isOpenModal, setIsOpenModal] = useState<boolean>(false)
 
@@ -19,6 +20,7 @@ export function BenchmarkDnsButtonComponent({ servers }: Props) {
 			<HomeToolButton
 				label={LL.home.findBest()}
 				onClick={() => setIsOpenModal(true)}
+				tooltip={tooltip}
 			>
 				<TbGauge size={17} />
 			</HomeToolButton>

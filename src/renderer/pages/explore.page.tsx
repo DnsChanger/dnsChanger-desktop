@@ -6,8 +6,9 @@ import type { Server } from '../../shared/interfaces/server.interface'
 import { useGetDnsList } from '../hook/fetch-dns'
 import { ExploreHeaderComponent } from '../component/explore/explore-header.component'
 import { ExploreEmptyStateComponent } from '../component/explore/explore-empty-state.component'
-import { ServerCardSkeletonComponent } from '../component/cards/server-skeleton.card.component'
-import { ServerCardComponent } from '../component/cards/server.card.component'
+import { ServerDetailComponent } from '../component/explore/server-detail.component'
+import { ServerListComponent } from '../component/explore/server-list.component'
+import { type ExploreTab, filterServers, topTags } from '../utils/explore'
 
 const PING_CACHE_TTL = 60 * 1000
 
@@ -18,6 +19,8 @@ export function ExplorePage() {
 	const [servers, setServers] = useState<Server[]>([])
 	const [installedServers, setInstalledServers] = useState<Server[]>([])
 	const [search, setSearch] = useState('')
+	const [tab, setTab] = useState<ExploreTab>({ kind: 'all' })
+	const [selectedKey, setSelectedKey] = useState<string>()
 	const [isPinging, setIsPinging] = useState(false)
 	const [loadError, setLoadError] = useState<string | null>(null)
 
@@ -126,76 +129,80 @@ export function ExplorePage() {
 
 	const isBackgroundRefreshing = (isListFetching || isPinging) && !isInitialLoading
 
-	const filteredServers = useMemo(() => {
-		if (!search.trim()) return servers
+	const addedKeys = useMemo(
+		() => new Set(installedServers.map((server) => server.key)),
+		[installedServers]
+	)
 
-		const keyword = search.toLowerCase()
-		return servers.filter((server) => {
-			return (
-				server.name.toLowerCase().includes(keyword) ||
-				server.tags.some((tag: string) => tag.toLowerCase().includes(keyword))
-			)
-		})
-	}, [servers, search])
+	const tags = useMemo(() => topTags(servers, 4), [servers])
+
+	const filteredServers = useMemo(
+		() => filterServers(servers, search, tab, addedKeys),
+		[servers, search, tab, addedKeys]
+	)
+
+	const selected =
+		filteredServers.find((server) => server.key === selectedKey) ?? filteredServers[0]
 
 	return (
-		<div className="flex h-full w-full flex-col overflow-hidden">
+		<div className="explore flex h-full w-full flex-col gap-2 overflow-hidden px-6 pt-1 pb-3">
 			<ExploreHeaderComponent
 				search={search}
 				onSearchChange={setSearch}
-				onClearSearch={() => setSearch('')}
+				tab={tab}
+				onTabChange={setTab}
+				tags={tags}
 				isInitialLoading={isInitialLoading}
 				isBackgroundRefreshing={isBackgroundRefreshing}
 				onReload={handleReload}
 				filteredServers={filteredServers}
-				totalServersCount={servers.length}
 			/>
 
-			{/* Server List Container */}
-			<div className="flex-1 overflow-y-auto px-4 py-3">
-				<div className="mx-auto flex max-w-3xl flex-col gap-2">
-					{loadError && !isInitialLoading && (
-						<LoadError
-							message={loadError}
-							onRetry={() =>
-								fetchedDnsList &&
-								fetchCurrentDnsList(fetchedDnsList, true)
-							}
-						/>
-					)}
+			{loadError && !isInitialLoading && (
+				<LoadError
+					message={loadError}
+					onRetry={() =>
+						fetchedDnsList && fetchCurrentDnsList(fetchedDnsList, true)
+					}
+				/>
+			)}
 
-					{isListError && (
-						<LoadError
-							message={LL.explore.listFailed()}
-							onRetry={handleReload}
-						/>
-					)}
+			{isListError && (
+				<LoadError message={LL.explore.listFailed()} onRetry={handleReload} />
+			)}
 
-					{isInitialLoading &&
-						Array.from({ length: 6 }).map((_, index) => (
-							<ServerCardSkeletonComponent key={index} />
-						))}
-
-					{!isInitialLoading &&
-						!isListError &&
-						filteredServers.length === 0 && (
-							<ExploreEmptyStateComponent
-								search={search}
-								onClearSearch={() => setSearch('')}
-							/>
-						)}
-
-					{!isInitialLoading &&
-						filteredServers.map((server) => (
-							<ServerCardComponent
-								key={server.key}
-								server={server}
-								storeServers={installedServers}
-								setStoreServers={setInstalledServers}
-							/>
-						))}
+			{isInitialLoading && (
+				<div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
+					{Array.from({ length: 6 }).map((_, index) => (
+						<div key={index} className="skeleton h-11 shrink-0 bg-base-100" />
+					))}
 				</div>
-			</div>
+			)}
+
+			{!isInitialLoading && !isListError && !selected && (
+				<ExploreEmptyStateComponent
+					search={search}
+					onClearSearch={() => setSearch('')}
+				/>
+			)}
+
+			{!isInitialLoading && selected && (
+				<div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_280px] grid-rows-[minmax(0,1fr)] gap-2">
+					<ServerListComponent
+						servers={filteredServers}
+						selectedKey={selected.key}
+						addedKeys={addedKeys}
+						onSelect={setSelectedKey}
+					/>
+
+					<ServerDetailComponent
+						key={selected.key}
+						server={selected}
+						isAdded={addedKeys.has(selected.key)}
+						onChange={setInstalledServers}
+					/>
+				</div>
+			)}
 		</div>
 	)
 }

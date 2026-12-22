@@ -372,6 +372,26 @@ type RootTranslation = {
 	}
 	explore: {
 		/**
+		 * All
+		 */
+		tabAll: string
+		/**
+		 * Added
+		 */
+		tabMine: string
+		/**
+		 * Add to my list
+		 */
+		addToList: string
+		/**
+		 * Remove from my list
+		 */
+		removeFromList: string
+		/**
+		 * Not rated
+		 */
+		notRated: string
+		/**
 		 * ج​س​ت​ج​و​ی​ ​س​ر​و​ر​ ​ی​ا​ ​ب​ر​چ​س​ب​…
 		 */
 		search: string
@@ -1100,6 +1120,26 @@ export type TranslationFunctions = {
 		donate: () => LocalizedString
 	}
 	explore: {
+		/**
+		 * All
+		 */
+		tabAll: () => LocalizedString
+		/**
+		 * Added
+		 */
+		tabMine: () => LocalizedString
+		/**
+		 * Add to my list
+		 */
+		addToList: () => LocalizedString
+		/**
+		 * Remove from my list
+		 */
+		removeFromList: () => LocalizedString
+		/**
+		 * Not rated
+		 */
+		notRated: () => LocalizedString
 		/**
 		 * جستجوی سرور یا برچسب…
 		 */
