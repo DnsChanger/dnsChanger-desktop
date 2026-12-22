@@ -4,3 +4,4 @@ app.html text eol=lf
 vite.app.config.ts text eol=lf
 vitest.app.config.ts text eol=lf
 rust/** text eol=lf
+rust/**/*.png binary
