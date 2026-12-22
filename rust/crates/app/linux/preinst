@@ -1,0 +1,23 @@
+#!/bin/sh
+set -e
+
+# 2.3 updates with "dpkg -i" and then "apt-get install -f", which removes the app when a
+# library cannot be fetched. So without the library the old version stays.
+case "$1:$2" in
+upgrade:2.*)
+	if ! dpkg-query -W -f='${Status}' libwebkit2gtk-4.1-0 2>/dev/null | grep -q 'install ok installed'; then
+		uid="${PKEXEC_UID:-${SUDO_UID:-}}"
+
+		if [ -n "$uid" ] && user="$(getent passwd "$uid")"; then
+			name="$(printf '%s' "$user" | cut -d: -f1)"
+			file="$(printf '%s' "$user" | cut -d: -f6)/.config/dnschanger/dnsChangerStore_1.9.0.json"
+
+			# As that user: root must not write through a path the user controls.
+			runuser -u "$name" -- sed -i 's/"autoUpdate"[[:space:]]*:[[:space:]]*true/"autoUpdate": false/' "$file" || true
+		fi
+
+		echo "DNS Changer 3 needs libwebkit2gtk-4.1-0. Install it, then install this package again." >&2
+		exit 1
+	fi
+	;;
+esac

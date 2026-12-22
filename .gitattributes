@@ -5,3 +5,6 @@ vite.app.config.ts text eol=lf
 vitest.app.config.ts text eol=lf
 rust/** text eol=lf
 rust/**/*.png binary
+# Read by Linux shells and package tools.
+*.sh text eol=lf
+packaging/** text eol=lf

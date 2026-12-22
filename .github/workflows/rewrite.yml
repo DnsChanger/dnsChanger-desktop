@@ -146,17 +146,39 @@ jobs:
           journalctl -u dnschanger --no-pager | tail -20
 
       - name: Packages
-        run: cd rust/crates/app && npx tauri build
+        run: ./scripts/release/package.sh
 
       - name: Package names
         run: |
-          cd rust/target/release/bundle
-          test "$(dpkg-deb -f deb/*.deb Package)" = dnschanger
-          test "$(rpm -qp --qf '%{NAME}' rpm/*.rpm)" = dnschanger
-          dpkg-deb -c deb/*.deb | tee contents.txt
-          grep -q 'usr/share/applications/dnschanger.desktop' contents.txt
-          grep -q 'usr/bin/dns-changer$' contents.txt
-          ls appimage/*.AppImage
+          cd rust/target/release/package
+          test "$(dpkg-deb -f *.deb Package)" = dnschanger
+          test "$(rpm -qp --qf '%{NAME}' *.rpm)" = dnschanger
+          dpkg-deb -f *.deb Depends
+          rpm -qp --requires *.rpm
+          dpkg-deb -c *.deb | tee contents.txt
+          for path in usr/bin/dns-changer usr/lib/dnschanger/dnsc-service \
+            usr/lib/systemd/system/dnschanger.service usr/share/applications/dnschanger.desktop; do
+            grep -q "$path$" contents.txt
+          done
+          cat latest-linux*.yml
+
+      - name: The AppImage starts
+        run: |
+          sudo apt-get install -y xvfb
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a rust/target/release/package/*.AppImage --verify
+
+      - name: Install and remove in containers
+        run: |
+          cd rust/target/release/package
+          for image in ubuntu:22.04 ubuntu:24.04; do
+            "$GITHUB_WORKSPACE/scripts/release/test-linux-packages.sh" $image *.deb
+          done
+          "$GITHUB_WORKSPACE/scripts/release/test-linux-packages.sh" fedora:latest *.rpm
+
+      # There is no Arch image for ARM.
+      - name: The AUR package builds, installs and removes
+        if: matrix.runner == 'ubuntu-22.04'
+        run: ./scripts/release/test-aur.sh rust/target/release/package/*.deb
 
   # Builds the real installer and updates 2.3.x with it on a throwaway machine.
   # It is slow, so it runs when the commit message contains [upgrade].

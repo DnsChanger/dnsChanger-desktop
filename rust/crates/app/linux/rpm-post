@@ -1,0 +1,8 @@
+#!/bin/sh
+# Without a running systemd, as in an image being built, enabling is all there is to do.
+systemctl enable dnschanger.service || true
+
+if [ -d /run/systemd/system ]; then
+	systemctl daemon-reload
+	systemctl restart dnschanger.service || true
+fi

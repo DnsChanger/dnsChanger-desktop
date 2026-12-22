@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = remove ]; then
+	systemctl disable --now dnschanger.service || true
+	# Puts the DNS back before the program that remembers it is gone.
+	/usr/lib/dnschanger/dnsc-service restore || true
+fi

@@ -1,0 +1,18 @@
+post_install() {
+	systemctl daemon-reload
+	systemctl enable --now dnschanger.service
+}
+
+post_upgrade() {
+	systemctl daemon-reload
+	systemctl try-restart dnschanger.service
+}
+
+pre_remove() {
+	systemctl disable --now dnschanger.service || true
+	/usr/lib/dnschanger/dnsc-service restore || true
+}
+
+post_remove() {
+	systemctl daemon-reload || true
+}

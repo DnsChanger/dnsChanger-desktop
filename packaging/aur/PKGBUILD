@@ -1,0 +1,25 @@
+# Repackages the release's deb. Before publishing: set pkgver and run `updpkgsums`.
+pkgname=dnschanger-bin
+pkgver=3.0.0
+pkgrel=1
+pkgdesc='Change your DNS servers'
+arch=('x86_64' 'aarch64')
+url='https://github.com/DnsChanger/dnsChanger-desktop'
+license=('GPL-3.0-only')
+depends=('webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator' 'iputils')
+optdepends=('networkmanager: change DNS per connection' 'xdg-utils: open links')
+provides=('dnschanger')
+conflicts=('dnschanger' 'dnschanger-desktop' 'dnschanger-desktop-bin')
+install=dnschanger.install
+options=('!strip')
+
+_release="$url/releases/download/v$pkgver"
+source_x86_64=("$_release/DNS-Changer-linux-amd64-$pkgver.deb")
+source_aarch64=("$_release/DNS-Changer-linux-arm64-$pkgver.deb")
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+package() {
+	bsdtar -xf data.tar.* -C "$pkgdir"
+	echo aur > "$pkgdir/usr/lib/dnschanger/package-type"
+}

@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = purge ]; then
+	rm -rf /var/lib/dnschanger
+fi
+
+if [ -d /run/systemd/system ]; then
+	systemctl daemon-reload
+fi

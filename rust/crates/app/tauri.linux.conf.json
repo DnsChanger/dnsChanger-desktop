@@ -4,14 +4,57 @@
 	"mainBinaryName": "dns-changer",
 	"bundle": {
 		"active": true,
-		"targets": ["deb", "rpm", "appimage"],
+		"targets": [
+			"deb",
+			"rpm",
+			"appimage"
+		],
 		"publisher": "DNS Changer",
 		"category": "Utility",
 		"shortDescription": "Change your DNS servers",
-		"icon": ["linux/icon.png"],
+		"icon": [
+			"linux/icon.png"
+		],
 		"linux": {
-			"deb": { "desktopTemplate": "linux/dnschanger.desktop" },
-			"rpm": { "desktopTemplate": "linux/dnschanger.desktop" }
+			"deb": {
+				"depends": [
+					"libwebkit2gtk-4.1-0",
+					"libayatana-appindicator3-1",
+					"iputils-ping"
+				],
+				"desktopTemplate": "linux/dnschanger.desktop",
+				"files": {
+					"/usr/lib/dnschanger/dnsc-service": "../../target/release/dnsc-service",
+					"/usr/lib/systemd/system/dnschanger.service": "linux/dnschanger.service",
+					"/usr/lib/dnschanger/package-type": "linux/package-type-deb"
+				},
+				"preInstallScript": "linux/preinst",
+				"postInstallScript": "linux/postinst",
+				"preRemoveScript": "linux/prerm",
+				"postRemoveScript": "linux/postrm"
+			},
+			"rpm": {
+				"depends": [
+					"libwebkit2gtk-4.1.so.0()(64bit)",
+					"libgtk-3.so.0()(64bit)",
+					"libayatana-appindicator3.so.1()(64bit)",
+					"iputils"
+				],
+				"desktopTemplate": "linux/dnschanger.desktop",
+				"files": {
+					"/usr/lib/dnschanger/dnsc-service": "../../target/release/dnsc-service",
+					"/usr/lib/systemd/system/dnschanger.service": "linux/dnschanger.service",
+					"/usr/lib/dnschanger/package-type": "linux/package-type-rpm"
+				},
+				"postInstallScript": "linux/rpm-post",
+				"preRemoveScript": "linux/rpm-preun",
+				"postRemoveScript": "linux/postrm"
+			},
+			"appimage": {
+				"files": {
+					"/usr/lib/dnschanger/dnsc-service": "../../target/release/dnsc-service"
+				}
+			}
 		}
 	}
 }
