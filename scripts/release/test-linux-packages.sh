@@ -39,6 +39,15 @@ ask() {
 
 sleep 5
 
+docker cp "$package" "$name:/root/package.$kind"
+
+if [ "$kind" = deb ]; then
+	inside "apt-get install -y /root/package.deb"
+else
+	inside "dnf install -y /root/package.rpm"
+fi
+
+# Set up after the install, which needs the resolvers this replaces.
 # Docker mounts its own resolv.conf, which NetworkManager cannot replace; only the test
 # link is managed.
 inside 'umount /etc/resolv.conf && touch /etc/resolv.conf
@@ -47,14 +56,6 @@ printf "[main]\nrc-manager=file\ndns=default\n[keyfile]\nunmanaged-devices=*,exc
 systemctl restart NetworkManager
 nmcli connection add type dummy ifname dnsc0 con-name dnsc0 ipv4.method manual ipv4.addresses 192.0.2.10/24
 nmcli connection up dnsc0'
-
-docker cp "$package" "$name:/root/package.$kind"
-
-if [ "$kind" = deb ]; then
-	inside "apt-get install -y /root/package.deb"
-else
-	inside "dnf install -y /root/package.rpm"
-fi
 
 inside 'systemctl is-enabled dnschanger && systemctl is-active dnschanger'
 inside "test \"\$(cat /usr/lib/dnschanger/package-type)\" = $kind"
