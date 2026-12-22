@@ -183,7 +183,7 @@ function Details({ title, icon, rows }: DetailsProps) {
 	return (
 		<section className="card-surface min-w-0 p-4">
 			<h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-				<span className="text-primary-text">{icon}</span>
+				<span className="text-primary">{icon}</span>
 				{title}
 			</h3>
 			<dl className="text-xs">

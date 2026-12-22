@@ -4,8 +4,8 @@
 	default: true;
 	color-scheme: light;
 	--color-base-100: #ffffff;
-	--color-base-200: #f1f3f5;
-	--color-base-300: #e9ebee;
+	--color-base-200: #f8f8f8;
+	--color-base-300: #eeeeee;
 	--color-base-content: #18181b;
 	--color-primary: #422ad5;
 	--color-primary-content: #e0e7ff;
@@ -17,15 +17,15 @@
 	--color-neutral-content: #e4e4e7;
 	--color-info: #422ad5;
 	--color-info-content: #e0e7ff;
-	--color-success: #00734e;
+	--color-success: #008a5e;
 	--color-success-content: #ffffff;
-	--color-warning: #8f5a00;
+	--color-warning: #a86c06;
 	--color-warning-content: #ffffff;
-	--color-error: #c0293f;
+	--color-error: #c83a4d;
 	--color-error-content: #ffffff;
-	--radius-selector: 0.5rem;
+	--radius-selector: 0.375rem;
 	--radius-field: 0.625rem;
-	--radius-box: 0.75rem;
+	--radius-box: 0.875rem;
 	--border: 1px;
 	--depth: 0;
 	--noise: 0;
@@ -35,12 +35,12 @@
 	name: "dark";
 	prefersdark: true;
 	color-scheme: dark;
-	--color-base-100: #1c222a;
-	--color-base-200: #12161b;
-	--color-base-300: #12161b;
+	--color-base-100: #1d232a;
+	--color-base-200: #28303a;
+	--color-base-300: #15191e;
 	--color-base-content: #ecf9ff;
-	--color-primary: #5b57f0;
-	--color-primary-content: #ffffff;
+	--color-primary: #605dff;
+	--color-primary-content: #edf1fe;
 	--color-secondary: #98a2ae;
 	--color-secondary-content: #15191e;
 	--color-accent: #605dff;
@@ -49,48 +49,39 @@
 	--color-neutral-content: #ecf9ff;
 	--color-info: #605dff;
 	--color-info-content: #edf1fe;
-	--color-success: #2fd39b;
-	--color-success-content: #00291f;
+	--color-success: #00d390;
+	--color-success-content: #004c39;
 	--color-warning: #e0ae52;
 	--color-warning-content: #2a1d03;
-	--color-error: #f08a95;
+	--color-error: #ef7a87;
 	--color-error-content: #33070f;
-	--radius-selector: 0.5rem;
+	--radius-selector: 0.375rem;
 	--radius-field: 0.625rem;
-	--radius-box: 0.75rem;
+	--radius-box: 0.875rem;
 	--border: 1px;
 	--depth: 0;
 	--noise: 0;
 }
 
-/*
- * `line` only separates; `line-control` marks what can be pressed (3:1 on the surfaces).
- * `primary` fills; `primary-text` is the accent as text, which needs to be lighter in dark.
- */
 :root {
-	--line: #d3d7dc;
-	--line-control: #7b848f;
-	--card-edge: #d3d7dc;
-	--hover: #f1f3f5;
-	--primary-text: #422ad5;
+	--line: #dedede;
+	--power-edge-width: 8px;
 	--power-bg: #ffffff;
 	--power-fg: #18181b;
-	--power-edge: #7b848f;
-	--power-on-bg: #0a8f63;
-	--power-on-fg: #ffffff;
+	--power-edge: #e4e4e4;
+	--power-on-bg: #33dca6;
+	--power-on-fg: #004c39;
+	--power-on-edge: #bff0de;
 }
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--line: #333d48;
-		--line-control: #65717f;
-		--card-edge: transparent;
-		--hover: #2a333e;
-		--primary-text: #9896ff;
-		--power-bg: #2a333e;
-		--power-fg: #eef3f7;
-		--power-edge: #65717f;
+		--line: #2f3842;
+		--power-bg: #1d232a;
+		--power-fg: #ecf9ff;
+		--power-edge: #1a2026;
 		--power-on-bg: #04ae79;
 		--power-on-fg: #00291f;
+		--power-on-edge: #113f35;
 	}
 }

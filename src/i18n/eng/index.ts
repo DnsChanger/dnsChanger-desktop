@@ -82,8 +82,6 @@ const eng: Translation = {
 		pickServer: 'Pick your favorite server',
 		pinned: 'Pinned',
 		all: 'All',
-		switchServer: 'Switch server',
-		notActive: 'Not active',
 		publicServer: 'Public DNS server',
 		unknownName: 'Unknown',
 		network: 'Network',

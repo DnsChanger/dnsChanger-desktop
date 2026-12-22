@@ -82,7 +82,7 @@ export function ToolsPage() {
 						onClick={() => handleSelectTool(tool)}
 						className="flex w-full items-center gap-4 px-4 py-3.5 text-start transition-colors duration-150 hover:bg-base-200"
 					>
-						<tool.icon size={22} className="shrink-0 text-primary-text" />
+						<tool.icon size={22} className="shrink-0 text-primary" />
 
 						<span className="min-w-0 flex-1">
 							<span className="block text-sm font-medium">

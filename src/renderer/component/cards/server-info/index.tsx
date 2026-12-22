@@ -7,7 +7,6 @@ import { useI18nContext } from '../../../../i18n/i18n-react'
 import { serversContext } from '../../../context/servers.context'
 import { getPingIcon } from '../../../utils/icons.util'
 import { cn } from '../../../utils/cn'
-import { connectionState } from '../../../utils/connection'
 
 import { DeleteButtonComponent } from '../../buttons/delete-btn.component'
 import { ToggleButtonComponent } from '../../buttons/togglePin-btn.component'
@@ -28,7 +27,7 @@ interface InfoTileProps {
 
 function InfoTile({ title, children, action }: InfoTileProps) {
 	return (
-		<div className="min-w-0 rounded-selector bg-base-200 px-3 pt-1.5 pb-2.5">
+		<div className="min-w-0 rounded-field bg-base-200 px-3 pt-1.5 pb-2.5">
 			<div className="flex h-7 items-center justify-between text-xs text-muted">
 				{title}
 				{action}
@@ -107,8 +106,7 @@ export function ServerInfoCardComponent({ loadingCurrentActive }: Prop) {
 		)
 	}
 
-	const state = connectionState(servers.currentActive?.key, servers.selected.key)
-	const isConnected = state === 'on'
+	const isConnected = servers.currentActive?.key === servers.selected.key
 	const isWindows = window.os.os === 'win32'
 	const network = servers.network === 'Auto' ? LL.common.auto() : servers.network
 	const addresses = servers.selected.servers?.join(', ') || ''
@@ -118,7 +116,7 @@ export function ServerInfoCardComponent({ loadingCurrentActive }: Prop) {
 			<div className="flex h-full flex-col p-4">
 				<div className="flex items-center justify-between gap-3">
 					<div className="flex min-w-0 items-center gap-3">
-						<div className="shrink-0 rounded-selector bg-base-200 p-2">
+						<div className="shrink-0 rounded-field bg-base-200 p-2">
 							<img
 								src={`./servers-icon/${servers.selected.avatar}`}
 								alt=""
@@ -146,9 +144,7 @@ export function ServerInfoCardComponent({ loadingCurrentActive }: Prop) {
 						)}
 					>
 						<span className="h-2 w-2 rounded-full bg-current" />
-						{state === 'on' && LL.common.connected()}
-						{state === 'off' && LL.common.disconnected()}
-						{state === 'other' && LL.home.notActive()}
+						{isConnected ? LL.common.connected() : LL.common.disconnected()}
 					</div>
 				</div>
 

@@ -171,7 +171,7 @@ function BottomNavigation({ currentPath, onNavigate }: BottomNavigationProps) {
 						className={cn(
 							'mx-auto flex h-10 items-center gap-2 rounded-field px-4 text-sm font-medium transition-colors duration-150',
 							isActive
-								? 'bg-primary/12 text-primary-text'
+								? 'bg-primary/12 text-primary'
 								: 'text-muted hover:bg-base-200 hover:text-base-content'
 						)}
 					>

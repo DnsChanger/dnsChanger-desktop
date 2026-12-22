@@ -214,12 +214,7 @@ function AdapterOption({
 					: 'border-line hover:bg-base-200'
 			)}
 		>
-			<span
-				className={cn(
-					'shrink-0',
-					isSelected ? 'text-primary-text' : 'text-muted'
-				)}
-			>
+			<span className={cn('shrink-0', isSelected ? 'text-primary' : 'text-muted')}>
 				{icon}
 			</span>
 
@@ -234,7 +229,7 @@ function AdapterOption({
 			</span>
 
 			{isSelected && (
-				<TbCircleCheckFilled size={18} className="shrink-0 text-primary-text" />
+				<TbCircleCheckFilled size={18} className="shrink-0 text-primary" />
 			)}
 		</button>
 	)

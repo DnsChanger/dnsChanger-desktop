@@ -36,7 +36,7 @@ export function ToggleButtonComponent() {
 			type="button"
 			aria-label={label}
 			title={label}
-			className={cn('icon-btn', isPin && 'text-primary-text')}
+			className={cn('icon-btn', isPin && 'text-primary')}
 			onClick={handleClick}
 		>
 			{isPin ? <TbPinFilled size={16} /> : <TbPin size={16} />}
