@@ -32,75 +32,73 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 	}
 
 	render() {
-		if (this.state.hasError) {
+		if (!this.state.hasError) return this.props.children
+
 		return (
-			<div className="flex flex-col h-screen w-screen bg-base-300 select-none overflow-hidden font-[Inter]">
-				<div className="bg-base-300 navbar h-10 min-h-10 px-3 flex items-center justify-between border-b border-base-content/5 [-webkit-app-region:drag]">
-					<div className="flex items-center gap-2 pl-2">
-						<span className="text-sm font-bold font-[balooTamma] text-base-content/70">
-							DNS Changer
-						</span>
-					</div>
-					<div className="flex items-center gap-1 [-webkit-app-region:no-drag]">
-						<button
-							className="btn btn-ghost btn-xs h-7 w-7 p-0 rounded-lg"
-							onClick={() => window.ipc?.minimize?.()}
-						>
-							<VscChromeMinimize size={14} />
-						</button>
-						<button
-							className="btn btn-ghost btn-xs h-7 w-7 p-0 rounded-lg hover:bg-error hover:text-white"
-							onClick={() => window.ipc?.close?.()}
-						>
-							<IoClose size={16} />
-						</button>
-					</div>
+			<div className="flex h-screen flex-col bg-base-300 text-base-content">
+				<div className="navbar min-h-16 shrink-0 ps-8 pe-3">
+					<span className="mt-1 flex-1 font-brand text-2xl text-muted">
+						DNS Changer
+					</span>
+					<button
+						className="icon-btn h-8! w-8!"
+						aria-label="Minimize"
+						onClick={() => window.ipc?.minimize?.()}
+					>
+						<VscChromeMinimize size={16} />
+					</button>
+					<button
+						className="icon-btn h-8! w-8! hover:bg-error! hover:text-error-content!"
+						aria-label="Close"
+						onClick={() => window.ipc?.close?.()}
+					>
+						<IoClose size={18} />
+					</button>
 				</div>
 
-				<div className="flex-1 flex items-center justify-center p-6">
-					<div className="bg-base-100 border border-base-300 rounded-3xl p-6 max-w-sm w-full shadow-2xl flex flex-col items-center text-center">
-						<div className="w-14 h-14 rounded-2xl bg-error/15 text-error flex items-center justify-center mb-3">
-							<TbAlertTriangle size={28} />
-						</div>
+				<div className="flex flex-1 items-center justify-center px-6 pb-16">
+					<div className="card-surface flex w-full max-w-sm flex-col items-center p-6 text-center">
+						<TbAlertTriangle size={32} className="mb-3 text-error" />
 
-						<h2 className="text-lg font-bold font-[balooTamma] text-base-content mb-1">
+						<h2 className="mb-1 text-base font-semibold">
 							Something went wrong
 						</h2>
-						<p className="text-xs text-base-content/60 leading-relaxed mb-6">
-							An unexpected error occurred. You can reload the app or open the log file to see details.
+						<p className="mb-5 text-xs leading-relaxed text-muted">
+							An unexpected error occurred. You can reload the app or open
+							the log file to see details.
 						</p>
 
-						<div className="grid grid-cols-2 gap-2 w-full">
+						<div className="grid w-full grid-cols-2 gap-2">
 							<button
-								className="btn btn-sm btn-primary rounded-xl gap-1.5 font-medium col-span-2"
+								className="btn btn-primary btn-sm col-span-2"
 								onClick={() => window.location.reload()}
 							>
 								<TbRefresh size={16} />
 								Reload App
 							</button>
 							<button
-								className="btn btn-sm bg-base-200 hover:bg-base-300 border-base-300 rounded-xl gap-1.5 font-normal text-xs text-base-content/80"
+								className="btn btn-sm"
 								onClick={() => window.ipc?.openLogFile?.()}
 							>
-								<TbFileText size={15} />
+								<TbFileText size={16} />
 								Open Log
 							</button>
 							<button
-								className="btn btn-sm bg-base-200 hover:bg-base-300 border-base-300 rounded-xl gap-1.5 font-normal text-xs text-base-content/80"
+								className="btn btn-sm"
 								onClick={() => window.ipc?.openDevTools?.()}
 							>
-								<TbTerminal2 size={15} />
+								<TbTerminal2 size={16} />
 								Dev Tools
 							</button>
 							<button
-								className="btn btn-sm bg-base-200 hover:bg-base-300 border-base-300 rounded-xl gap-1.5 font-normal text-xs text-base-content/80 col-span-2"
+								className="btn btn-sm col-span-2"
 								onClick={() =>
 									window.ipc?.openBrowser?.(
 										'https://github.com/DnsChanger/dnsChanger-desktop'
 									)
 								}
 							>
-								<TbBrandGithub size={15} />
+								<TbBrandGithub size={16} />
 								GitHub
 							</button>
 						</div>
@@ -108,8 +106,5 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 				</div>
 			</div>
 		)
-	}
-
-		return this.props.children
 	}
 }

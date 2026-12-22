@@ -1,12 +1,10 @@
-import React, { useState, useEffect, type JSX } from 'react'
+import { useState, useEffect, type JSX } from 'react'
 
 import { Toaster } from 'react-hot-toast'
 import type { IconType } from 'react-icons'
-import { TbTool } from 'react-icons/tb'
-import { MdOutlineExplore } from 'react-icons/md'
-import { TbSettings, TbSmartHome } from 'react-icons/tb'
+import { TbCompass, TbSettings, TbSmartHome, TbTool } from 'react-icons/tb'
 import { ToolsPage } from './pages/tools/tools.page'
-import TypesafeI18n from '../i18n/i18n-react'
+import TypesafeI18n, { useI18nContext } from '../i18n/i18n-react'
 import { loadLocaleAsync } from '../i18n/i18n-util.async'
 import type { SettingInStore, Settings } from '../shared/interfaces/settings.interface'
 import { PageWrapper } from './Wrappers/pages.wrapper'
@@ -14,6 +12,7 @@ import { ExplorePage } from './pages/explore.page'
 import { HomePage } from './pages/home.page'
 import { SettingPage } from './pages/setting.page'
 
+import { cn } from './utils/cn'
 import { getThemeSystem, themeChanger } from './utils/theme.util'
 import { defaultSetting } from '../shared/constants/default-setting.contant'
 export let settingStore: SettingInStore =
@@ -22,26 +21,25 @@ export let settingStore: SettingInStore =
 		: null) || defaultSetting
 import ReactGA from 'react-ga4'
 import { NavbarComponent } from './component/head/navbar.component'
-import { AnimatePresence, motion } from 'framer-motion'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 interface Page {
 	key: string
 	element: JSX.Element
 	icon: IconType
-	name: string
+	name: 'home' | 'explore' | 'tools' | 'settings'
 }
 
 const pages: Page[] = [
-	{ key: '/', element: <HomePage />, icon: TbSmartHome, name: 'Home' },
+	{ key: '/', element: <HomePage />, icon: TbSmartHome, name: 'home' },
 	{
 		key: '/explore',
 		element: <ExplorePage />,
-		icon: MdOutlineExplore,
-		name: 'Explore',
+		icon: TbCompass,
+		name: 'explore',
 	},
-	{ key: '/tools', element: <ToolsPage />, icon: TbTool, name: 'Tools' },
-	{ key: '/setting', element: <SettingPage />, icon: TbSettings, name: 'Setting' },
+	{ key: '/tools', element: <ToolsPage />, icon: TbTool, name: 'tools' },
+	{ key: '/setting', element: <SettingPage />, icon: TbSettings, name: 'settings' },
 ]
 const queryClient = new QueryClient()
 export function App() {
@@ -115,61 +113,73 @@ export function App() {
 	}, [])
 
 	if (!wasLoaded) return null
-	function InPath(target: string): boolean {
-		return currentPath === target
-	}
 
 	return (
-		<div className="h-96">
+		<div className="flex h-screen flex-col bg-base-300 text-base-content">
 			<TypesafeI18n locale={settingStore.lng}>
 				<NavbarComponent />
 				<QueryClientProvider client={queryClient}>
 					<PageWrapper>{currentPage.element}</PageWrapper>
 				</QueryClientProvider>
-				<div
-					className="fixed bottom-0 left-0 right-0 flex items-center justify-around h-16 px-4 bg-base-100"
-					dir={settingStore.lng === 'fa' ? 'rtl' : 'ltr'}
-				>
-					{pages.map((page) => {
-						return (
-							<div
-								key={page.key}
-								onClick={() => setCurrentPath(page.key)}
-								className="flex cursor-pointer"
-							>
-								<div
-									className={`rounded-xl gap-1 p-2 transition-colors duration-200 flex items-center ${
-										InPath(page.key)
-											? 'bg-primary/10 text-primary'
-											: 'hover:bg-primary/20 hover:text-primary/80 text-base-content/70'
-									}`}
-								>
-									{React.createElement(page.icon, {
-										size: 20,
-									})}
-									<AnimatePresence mode="wait">
-										{InPath(page.key) && (
-											<motion.span
-												initial={{ opacity: 0, width: 0 }}
-												animate={{ opacity: 1, width: 'auto' }}
-												exit={{ opacity: 0, width: 0 }}
-												transition={{ duration: 0.2 }}
-												style={{
-													overflow: 'hidden',
-													whiteSpace: 'nowrap',
-												}}
-											>
-												{page.name}
-											</motion.span>
-										)}
-									</AnimatePresence>
-								</div>
-							</div>
-						)
-					})}
-				</div>
-				<Toaster />
+				<BottomNavigation currentPath={currentPath} onNavigate={setCurrentPath} />
+				<Toaster
+					toastOptions={{
+						className:
+							'card-surface! bg-base-100! text-base-content! text-sm! shadow-none!',
+						success: {
+							iconTheme: {
+								primary: 'var(--color-success)',
+								secondary: 'var(--color-success-content)',
+							},
+						},
+						error: {
+							iconTheme: {
+								primary: 'var(--color-error)',
+								secondary: 'var(--color-error-content)',
+							},
+						},
+					}}
+				/>
 			</TypesafeI18n>
 		</div>
+	)
+}
+
+interface BottomNavigationProps {
+	currentPath: string
+	onNavigate: (path: string) => void
+}
+
+function BottomNavigation({ currentPath, onNavigate }: BottomNavigationProps) {
+	const { LL, locale } = useI18nContext()
+
+	return (
+		<nav
+			className="grid h-16 shrink-0 grid-cols-4 items-center border-t border-line bg-base-100 px-4"
+			dir={locale === 'fa' ? 'rtl' : 'ltr'}
+		>
+			{pages.map((page) => {
+				const isActive = currentPath === page.key
+				const Icon = page.icon
+
+				return (
+					<button
+						key={page.key}
+						type="button"
+						aria-current={isActive ? 'page' : undefined}
+						onClick={() => onNavigate(page.key)}
+						className={cn(
+							'mx-auto flex h-10 items-center gap-2 rounded-field px-4 text-sm font-medium transition-colors duration-150',
+							isActive
+								? 'bg-primary/12 text-primary'
+								: 'text-muted hover:bg-base-200 hover:text-base-content'
+						)}
+					>
+						<Icon size={20} />
+						{LL.nav[page.name]()}
+					</button>
+				)
+			})}
+		</nav>
 	)
 }
