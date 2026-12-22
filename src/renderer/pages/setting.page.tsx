@@ -1,11 +1,14 @@
 import type React from 'react'
 import { useEffect, useState } from 'react'
+import type { Locales } from '../../i18n/i18n-types'
 import { useI18nContext } from '../../i18n/i18n-react'
+import { loadLocaleAsync } from '../../i18n/i18n-util.async'
 import { getThemeSystem, themeChanger } from '../utils/theme.util'
 import type { SettingInStore } from '../../shared/interfaces/settings.interface'
 import { ToggleSwitch } from '../component/toggle/toggle-switch.component'
 import { TabNavigation } from '../component/tab/tab-navigation'
 import { Button } from '../component/button/button'
+import { cn } from '../utils/cn'
 import {
 	TbCode,
 	TbDeviceDesktop,
@@ -18,6 +21,15 @@ import {
 	TbTerminal2,
 } from 'react-icons/tb'
 
+/** Each language names itself, so it can be found from any of them. */
+const LANGUAGES: { id: Locales; name: string }[] = [
+	{ id: 'eng', name: 'English' },
+	{ id: 'fa', name: 'فارسی' },
+	{ id: 'ru', name: 'Русский' },
+]
+
+type Category = 'general' | 'appearance' | 'network' | 'diagnostics'
+
 interface NetworkInterfaceItem {
 	name: string
 	type: string
@@ -25,7 +37,8 @@ interface NetworkInterfaceItem {
 }
 
 export function SettingPage() {
-	const { LL } = useI18nContext()
+	const { LL, setLocale } = useI18nContext()
+	const [category, setCategory] = useState<Category>('general')
 	const [settingState, setSettingState] = useState<SettingInStore>(
 		window.storePreload.get('settings')
 	)
@@ -80,15 +93,83 @@ export function SettingPage() {
 		}))
 	}
 
+	async function handleLanguageChange(e: React.ChangeEvent<HTMLSelectElement>) {
+		const lng = e.target.value as Locales
+
+		await loadLocaleAsync(lng)
+		setLocale(lng)
+		setSettingState((prevState: SettingInStore) => ({ ...prevState, lng }))
+	}
+
 	useEffect(() => {
 		window.ipc.saveSettings(settingState).catch(() => {})
 	}, [settingState])
 
+	// A new setting goes into one of these; a new group is one more line here.
+	const categories: { id: Category; title: string; icon: React.ReactNode }[] = [
+		{
+			id: 'general',
+			title: LL.preferences.general(),
+			icon: <TbSettings size={18} />,
+		},
+		{
+			id: 'appearance',
+			title: LL.preferences.appearance(),
+			icon: <TbPalette size={18} />,
+		},
+		{ id: 'network', title: LL.preferences.network(), icon: <TbNetwork size={18} /> },
+		{
+			id: 'diagnostics',
+			title: LL.preferences.diagnostics(),
+			icon: <TbTerminal2 size={18} />,
+		},
+	]
+
+	const current = categories.find((item) => item.id === category) ?? categories[0]
+
 	return (
-		<div className="h-full overflow-y-auto px-8 pt-1 pb-4">
-			<div className="grid min-h-full grid-cols-[1.15fr_1fr] gap-3">
-				<Section title={LL.preferences.general()} icon={<TbSettings size={16} />}>
-					<div className="flex flex-1 flex-col divide-y divide-line">
+		<div className="flex h-full gap-3 px-8 pt-1 pb-4">
+			<aside className="flex w-44 shrink-0 flex-col gap-1">
+				{categories.map((item) => (
+					<button
+						key={item.id}
+						type="button"
+						aria-current={item.id === category ? 'page' : undefined}
+						onClick={() => setCategory(item.id)}
+						className={cn(
+							'flex h-10 items-center gap-2.5 rounded-field px-3 text-start text-[13px] font-medium transition-colors duration-150',
+							item.id === category
+								? 'bg-primary/12 text-primary'
+								: 'text-muted hover:bg-base-100 hover:text-base-content'
+						)}
+					>
+						{item.icon}
+						{item.title}
+					</button>
+				))}
+
+				<p className="mt-auto px-3 text-xs text-muted">
+					{LL.version()} {import.meta.env.PACKAGE_VERSION}
+				</p>
+			</aside>
+
+			<Section key={current.id} title={current.title}>
+				{category === 'general' && (
+					<div className="flex flex-col divide-y divide-line">
+						<SettingsRow title={LL.preferences.language()}>
+							<select
+								aria-label={LL.preferences.language()}
+								value={settingState.lng}
+								onChange={handleLanguageChange}
+								className="select field h-9 w-40 shrink-0 cursor-pointer text-[13px]"
+							>
+								{LANGUAGES.map((language) => (
+									<option key={language.id} value={language.id}>
+										{language.name}
+									</option>
+								))}
+							</select>
+						</SettingsRow>
 						<SettingsSwitch
 							checked={settingState.startUp}
 							onChange={toggleStartUp}
@@ -114,79 +195,84 @@ export function SettingPage() {
 							description={LL.preferences.analyticsHint()}
 						/>
 					</div>
-				</Section>
+				)}
 
-				<div className="flex min-w-0 flex-col gap-3">
-					<Section
-						title={LL.preferences.appearance()}
-						icon={<TbPalette size={16} />}
-					>
-						<ThemeChanger />
-					</Section>
+				{category === 'appearance' && <ThemeChanger />}
 
-					<Section
-						title={LL.preferences.network()}
-						icon={<TbNetwork size={16} />}
-					>
-						<label className="flex flex-col gap-2 text-xs text-muted">
-							{LL.preferences.adapter()}
-							<select
-								value={settingState.network_interface || 'Auto'}
-								onChange={handleNetworkInterfaceChange}
-								className="select field h-9 w-full cursor-pointer text-[13px] text-base-content"
-							>
-								<option value="Auto">
-									{LL.preferences.autoAdapter()}
+				{category === 'network' && (
+					<label className="flex flex-col gap-2 text-xs text-muted">
+						{LL.preferences.adapter()}
+						<select
+							value={settingState.network_interface || 'Auto'}
+							onChange={handleNetworkInterfaceChange}
+							className="select field h-9 w-full cursor-pointer text-[13px] text-base-content"
+						>
+							<option value="Auto">{LL.preferences.autoAdapter()}</option>
+							{interfaces.map((inter) => (
+								<option key={inter.name} value={inter.name}>
+									{inter.name} {inter.type ? `(${inter.type})` : ''}
 								</option>
-								{interfaces.map((inter) => (
-									<option key={inter.name} value={inter.name}>
-										{inter.name} {inter.type ? `(${inter.type})` : ''}
-									</option>
-								))}
-							</select>
-						</label>
-					</Section>
+							))}
+						</select>
+					</label>
+				)}
 
-					<Section
-						title={LL.preferences.diagnostics()}
-						icon={<TbTerminal2 size={16} />}
-					>
-						<div className="grid grid-cols-2 gap-2">
-							<Button size="sm" onClick={() => window.ipc.openLogFile()}>
-								<TbFileText size={16} />
-								{LL.preferences.openLog()}
-							</Button>
-							<Button size="sm" onClick={() => window.ipc.openDevTools()}>
-								<TbCode size={16} />
-								{LL.preferences.devTools()}
-							</Button>
-						</div>
-					</Section>
-
-					<p className="mt-auto px-1 text-xs text-muted">
-						DNS Changer · {LL.version()} {import.meta.env.PACKAGE_VERSION}
-					</p>
-				</div>
-			</div>
+				{category === 'diagnostics' && (
+					<div className="grid grid-cols-2 gap-2">
+						<Button size="sm" onClick={() => window.ipc.openLogFile()}>
+							<TbFileText size={16} />
+							{LL.preferences.openLog()}
+						</Button>
+						<Button size="sm" onClick={() => window.ipc.openDevTools()}>
+							<TbCode size={16} />
+							{LL.preferences.devTools()}
+						</Button>
+					</div>
+				)}
+			</Section>
 		</div>
 	)
 }
 
 interface SectionProps {
 	title: string
-	icon: React.ReactNode
 	children: React.ReactNode
 }
 
-function Section({ title, icon, children }: SectionProps) {
+/** Scrolls on its own, so a group can hold any number of settings. */
+function Section({ title, children }: SectionProps) {
 	return (
-		<section className="card-surface flex min-w-0 flex-col px-4 py-3">
-			<h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-				<span className="text-primary">{icon}</span>
-				{title}
-			</h2>
+		<section className="card-surface flex min-w-0 flex-1 flex-col overflow-y-auto px-4 py-3">
+			<h2 className="mb-2 text-sm font-semibold">{title}</h2>
 			{children}
 		</section>
+	)
+}
+
+interface SettingsRowProps {
+	title: string
+	description?: string
+	onClick?: () => void
+	children: React.ReactNode
+}
+
+function SettingsRow({ title, description, onClick, children }: SettingsRowProps) {
+	return (
+		<div
+			className={cn(
+				'flex shrink-0 items-center justify-between gap-4 py-2.5',
+				onClick && 'cursor-pointer'
+			)}
+			onClick={onClick}
+		>
+			<div className="min-w-0">
+				<p className="text-[13px] font-medium">{title}</p>
+				{description && (
+					<p className="mt-0.5 text-xs text-muted">{description}</p>
+				)}
+			</div>
+			{children}
+		</div>
 	)
 }
 
@@ -200,18 +286,11 @@ interface SettingsSwitchProps {
 /** The whole row switches it; the switch itself is what the keyboard reaches. */
 function SettingsSwitch({ checked, onChange, title, description }: SettingsSwitchProps) {
 	return (
-		<div
-			className="flex flex-1 cursor-pointer items-center justify-between gap-4 py-2 last:pb-0"
-			onClick={onChange}
-		>
-			<div className="min-w-0">
-				<p className="text-[13px] font-medium">{title}</p>
-				<p className="mt-0.5 text-xs text-muted">{description}</p>
-			</div>
+		<SettingsRow title={title} description={description} onClick={onChange}>
 			<div onClick={(e) => e.stopPropagation()} className="flex">
 				<ToggleSwitch enabled={checked} label={title} onToggle={onChange} />
 			</div>
-		</div>
+		</SettingsRow>
 	)
 }
 

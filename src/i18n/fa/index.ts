@@ -130,6 +130,7 @@ const fa: BaseTranslation = {
 		trayHint: 'برنامه در پس‌زمینه باز می‌مونه',
 		analytics: 'آمار ناشناس',
 		analyticsHint: 'به بهتر شدن برنامه کمک کن',
+		language: 'زبان',
 		adapter: 'کارت شبکه‌ای که DNS روش تنظیم می‌شه',
 		autoAdapter: 'خودکار (کارت شبکه‌ی فعال)',
 		openLog: 'فایل گزارش',

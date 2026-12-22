@@ -466,6 +466,10 @@ type RootTranslation = {
 		 */
 		autoAdapter: string
 		/**
+		 * Language
+		 */
+		language: string
+		/**
 		 * ف​ا​ی​ل​ ​گ​ز​ا​ر​ش
 		 */
 		openLog: string
@@ -1172,6 +1176,10 @@ export type TranslationFunctions = {
 		 * خودکار (کارت شبکه‌ی فعال)
 		 */
 		autoAdapter: () => LocalizedString
+		/**
+		 * Language
+		 */
+		language: () => LocalizedString
 		/**
 		 * فایل گزارش
 		 */

@@ -130,6 +130,7 @@ const eng: Translation = {
 		trayHint: 'Keep running in the background',
 		analytics: 'Anonymous analytics',
 		analyticsHint: 'Help improve the app',
+		language: 'Language',
 		adapter: 'Adapter that gets the DNS',
 		autoAdapter: 'Auto (active adapter)',
 		openLog: 'Open log',

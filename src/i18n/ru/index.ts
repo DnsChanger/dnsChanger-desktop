@@ -130,6 +130,7 @@ const ru: Translation = {
 		trayHint: 'Продолжать работу в фоне',
 		analytics: 'Анонимная статистика',
 		analyticsHint: 'Помогите улучшить приложение',
+		language: 'Язык',
 		adapter: 'Адаптер для настройки DNS',
 		autoAdapter: 'Авто (активный адаптер)',
 		openLog: 'Открыть журнал',
