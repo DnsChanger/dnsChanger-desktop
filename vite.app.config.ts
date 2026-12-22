@@ -16,6 +16,18 @@ export default defineConfig({
 					? { code: renameIpc(code), map: null }
 					: null,
 		},
+		{
+			// `serve` only: the fake Tauri must never reach a build.
+			name: 'browser-preview',
+			apply: 'serve',
+			transformIndexHtml: () => [
+				{
+					tag: 'script',
+					attrs: { type: 'module', src: '/app/preview/stub.ts' },
+					injectTo: 'head-prepend',
+				},
+			],
+		},
 		react(),
 		tailwindcss(),
 	],
