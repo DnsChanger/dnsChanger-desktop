@@ -101,3 +101,5 @@ diff.txt
 
 # Rust
 rust/target/
+rust/crates/app/gen/
+dist-tauri/

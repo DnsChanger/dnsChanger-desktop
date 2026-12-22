@@ -1,0 +1,10 @@
+{
+	"identifier": "default",
+	"description": "What the screens may ask of the window itself",
+	"windows": ["main"],
+	"permissions": [
+		"core:default",
+		"core:window:allow-start-dragging",
+		"core:window:allow-set-theme"
+	]
+}

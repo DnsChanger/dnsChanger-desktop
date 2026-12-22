@@ -1,0 +1,35 @@
+{
+	"$schema": "https://schema.tauri.app/config/2",
+	"productName": "DNS Changer",
+	"version": "3.0.0",
+	"identifier": "com.dnschanger.desktop",
+	"build": {
+		"frontendDist": "../../../dist-tauri",
+		"devUrl": "http://localhost:1420/app.html",
+		"beforeDevCommand": "npm run app:web:dev",
+		"beforeBuildCommand": "npm run app:web:build"
+	},
+	"app": {
+		"windows": [
+			{
+				"label": "main",
+				"title": "DNS Changer",
+				"url": "app.html",
+				"width": 743,
+				"height": 500,
+				"resizable": false,
+				"maximizable": false,
+				"decorations": false,
+				"center": true
+			}
+		],
+		"security": {
+			"csp": "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; connect-src 'self' https: ipc: http://ipc.localhost",
+			"devCsp": null
+		}
+	},
+	"bundle": {
+		"active": false,
+		"icon": ["../../../public/icons/icon.ico"]
+	}
+}
