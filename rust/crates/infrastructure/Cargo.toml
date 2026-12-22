@@ -10,9 +10,11 @@ dnsc-core = { version = "3.0.0", path = "../core" }
 reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "native-tls"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+tokio = { version = "1.55.0", features = ["net", "time", "rt", "io-util", "macros"] }
 
 [dev-dependencies]
+tokio = { version = "1.55.0", features = ["rt", "net", "time", "io-util", "macros"] }
 uuid = { version = "1.29.3", features = ["v4"] }
 
 [target."cfg(windows)".dependencies]
-windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock", "Win32_System_LibraryLoader", "Win32_System_Registry"] }
+windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock", "Win32_System_LibraryLoader", "Win32_System_Registry", "Win32_Security", "Win32_Security_Authorization", "Win32_System_Pipes"] }

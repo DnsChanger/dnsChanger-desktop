@@ -2,6 +2,7 @@ mod adapters;
 mod dns;
 mod interfaces;
 mod ping;
+pub mod pipe;
 mod process;
 pub mod shutdown;
 
