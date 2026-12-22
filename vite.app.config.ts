@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 import { renameIpc } from './app/rename-ipc'
-import pkg from './package.json'
+import app from './rust/crates/app/tauri.conf.json'
 
 /** The screens for the Tauri app. vite.config.ts stays the Electron build. */
 export default defineConfig({
@@ -26,6 +26,6 @@ export default defineConfig({
 		rollupOptions: { input: 'app.html' },
 	},
 	define: {
-		'import.meta.env.PACKAGE_VERSION': JSON.stringify(pkg.version),
+		'import.meta.env.PACKAGE_VERSION': JSON.stringify(app.version),
 	},
 })
