@@ -15,6 +15,8 @@ pub struct AppState {
     /// Held across every load and save, so two commands cannot undo each other.
     writes: Mutex<()>,
     pub log: FileLog,
+    /// Set for `--verify`.
+    pub verifying: bool,
 }
 
 impl AppState {
@@ -24,6 +26,7 @@ impl AppState {
             repository: repository()?,
             writes: Mutex::new(()),
             log: FileLog::for_current_user(),
+            verifying: false,
         })
     }
 

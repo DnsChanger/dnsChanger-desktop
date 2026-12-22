@@ -14,19 +14,31 @@ mod window;
 
 #[cfg(windows)]
 fn main() {
-    let state = state::AppState::new().expect("the user profile has no APPDATA folder");
+    let verifying = std::env::args().any(|argument| argument == "--verify");
+    let mut state = state::AppState::new().expect("the user profile has no APPDATA folder");
+    state.verifying = verifying;
 
-    tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+    let mut builder = tauri::Builder::default();
+
+    // A running instance would answer for the one being verified.
+    if !verifying {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
             window::show(app)
-        }))
+        }));
+    }
+
+    builder
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(state)
-        .setup(|app| {
-            open(app.handle());
-            updates::watch(app.handle().clone());
+        .setup(move |app| {
+            if verifying {
+                give_up_after(std::time::Duration::from_secs(90));
+            } else {
+                open(app.handle());
+                updates::watch(app.handle().clone());
+            }
 
             Ok(())
         })
@@ -61,6 +73,16 @@ fn main() {
         ])
         .run(tauri::generate_context!())
         .expect("the window could not be created");
+}
+
+/// `--verify` is how the installer asks whether this install works before it removes
+/// 2.3.x. The screens asking for the state ends it with success; silence is failure.
+#[cfg(windows)]
+fn give_up_after(limit: std::time::Duration) {
+    std::thread::spawn(move || {
+        std::thread::sleep(limit);
+        std::process::exit(1);
+    });
 }
 
 /// Shows the window, or goes straight to the tray when Windows started the app.

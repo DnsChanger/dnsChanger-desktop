@@ -30,7 +30,14 @@ fn list(servers: &[Server]) -> Vec<ServerDto> {
 
 #[tauri::command(async)]
 pub fn get_state(state: State<AppState>) -> Reply<Value> {
-    let data = state.load()?;
+    let data = state.load();
+
+    if state.verifying {
+        // The window, the screens and the data all work, or the data does not.
+        std::process::exit(i32::from(data.is_err()));
+    }
+
+    let data = data?;
 
     Ok(json!({
         "settings": SettingsDto::from(&data.settings),
