@@ -23,6 +23,19 @@ if (Get-Process -Name $name -ErrorAction SilentlyContinue) {
 	throw "$name is already running. Quit it (also from the tray) and run again."
 }
 
+# The app and everything it started: WebView2 runs under other names.
+function Get-ProcessTree([int[]]$roots) {
+	$all = Get-CimInstance Win32_Process
+	$ids = @($roots)
+
+	do {
+		$children = @($all | Where-Object { $ids -contains $_.ParentProcessId -and $ids -notcontains $_.ProcessId })
+		$ids += @($children | ForEach-Object ProcessId)
+	} while ($children)
+
+	Get-Process -Id $ids -ErrorAction SilentlyContinue
+}
+
 $startups = @()
 $memory = @()
 $counts = @()
@@ -47,7 +60,7 @@ for ($run = 1; $run -le $Runs; $run++) {
 
 		Start-Sleep -Seconds $SettleSeconds
 
-		$processes = @(Get-Process -Name $name)
+		$processes = @(Get-ProcessTree (Get-Process -Name $name).Id)
 		$counts += $processes.Count
 		$memory += ($processes | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB
 	} finally {
