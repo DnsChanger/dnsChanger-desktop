@@ -1,0 +1,8 @@
+{
+	"dnsList": [
+		{ "key": "SHECAN", "name": "Shecan", "servers": ["178.22.122.100", "185.51.200.2"], "avatar": "shecan.png", "rate": 10, "tags": ["Gaming", "Web"], "isPin": true },
+		{ "key": "mine", "name": "Mine", "servers": ["9.9.9.9", "149.112.112.112"], "avatar": "", "rate": 0, "tags": [], "isPin": false }
+	],
+	"settings": { "lng": "fa", "startUp": true, "autoUpdate": false, "minimize_tray": true, "network_interface": "Ethernet", "use_analytic": false },
+	"defaultServer": { "key": "default", "name": "default", "servers": ["192.168.1.1"], "avatar": "", "rate": 0, "tags": [] }
+}

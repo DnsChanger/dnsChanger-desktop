@@ -1,0 +1,9 @@
+﻿{
+	"dnsList": [
+		{ "key": "fa", "name": "سرور من", "servers": ["4.4.4.4"], "avatar": null },
+		{ "key": "dup", "name": "Duplicate", "servers": ["8.8.8.8", "8.8.8.8"], "rate": null, "tags": [] },
+		{ "key": "bad", "name": "Broken", "servers": ["not-an-address", "1.1.1.1", ""] }
+	],
+	"settings": { "lng": "eng", "network_interface": "Auto" },
+	"defaultServer": null
+}
