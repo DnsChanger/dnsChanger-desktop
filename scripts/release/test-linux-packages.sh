@@ -39,8 +39,10 @@ ask() {
 
 sleep 5
 
-# Docker mounts resolv.conf, so it can only be written in place; only the test link is managed.
-inside 'systemctl disable --now systemd-resolved 2>/dev/null || true
+# Docker mounts its own resolv.conf, which NetworkManager cannot replace; only the test
+# link is managed.
+inside 'umount /etc/resolv.conf && touch /etc/resolv.conf
+systemctl disable --now systemd-resolved 2>/dev/null || true
 printf "[main]\nrc-manager=file\ndns=default\n[keyfile]\nunmanaged-devices=*,except:interface-name:dnsc0\n" > /etc/NetworkManager/conf.d/90-test.conf
 systemctl restart NetworkManager
 nmcli connection add type dummy ifname dnsc0 con-name dnsc0 ipv4.method manual ipv4.addresses 192.0.2.10/24
