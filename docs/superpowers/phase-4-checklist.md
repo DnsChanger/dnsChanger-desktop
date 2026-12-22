@@ -17,10 +17,13 @@ Sizes: 5.5 MB with the WebView2 bootstrapper, 288.9 MB with WebView2 bundled (2.
 - [x] Upgrade: 3.0.0 starts before 2.3.14 is removed; data, shortcut, service and start entry correct
 - [x] A 2.3.14 MSI install is removed
 - [x] Requests go through the Windows proxy
+- [x] The real 2.3.14, pointed at a local server, checks, downloads, quits and updates itself (run 51030392297)
 
 Upgraded installs live in `Program Files\DNS Changer 3`.
 
 ## Not verified
+
+The test kit for these: `scripts/release/testkit/build.ps1`.
 
 - [ ] The update started from the 2.3.x window itself (download and UAC prompt)
 - [ ] Windows 10 and 11, a standard account, a reboot
