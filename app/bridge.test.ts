@@ -23,11 +23,17 @@ const server = {
 
 async function setup(
 	replies: Record<string, unknown> = {},
-	failures: Record<string, string> = {}
+	failures: Record<string, string> = {},
+	extra: Record<string, unknown> = {}
 ) {
 	const calls: [string, unknown][] = []
 	const host: Record<string, unknown> = {}
-	const state = { settings: { ...settings }, defaultServer: null, servers: [server] }
+	const state = {
+		settings: { ...settings },
+		defaultServer: null,
+		servers: [server],
+		...extra,
+	}
 
 	const invoke = async (command: string, args?: unknown): Promise<any> => {
 		calls.push([command, args])
@@ -58,6 +64,13 @@ describe('bridge', () => {
 
 		expect(names.length).toBeGreaterThan(25)
 		expect(names.filter((name) => !(name in bridge.ipc))).toEqual([])
+	})
+
+	it('tells the screens which system this is', async () => {
+		const { bridge } = await setup({}, {}, { os: 'linux' })
+
+		expect(bridge.os.os).toBe('linux')
+		expect((await setup()).bridge.os.os).toBe('win32')
 	})
 
 	it('connects by key and answers in the chosen language', async () => {

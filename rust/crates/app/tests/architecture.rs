@@ -6,6 +6,10 @@ fn only_platform_reaches_the_system() {
     let banned = [
         "WindowsDnsGateway",
         "WindowsNetwork",
+        "LinuxDnsGateway",
+        "LinuxNetwork",
+        "UnixChannel",
+        "linux::shutdown",
         "Startup::",
         "windows::shutdown",
         "windows::interfaces",

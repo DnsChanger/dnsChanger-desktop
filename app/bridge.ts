@@ -190,7 +190,7 @@ export async function createBridge(invoke: Invoke, environment: Environment) {
 	}
 
 	const os = {
-		os: 'win32',
+		os: state.os ?? 'win32',
 		getInterfaces: () => invoke('interfaces'),
 	}
 

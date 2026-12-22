@@ -8,13 +8,8 @@ pub struct FileLog {
 
 impl FileLog {
     pub fn for_current_user() -> Self {
-        let base = std::env::var_os("APPDATA").map_or_else(std::env::temp_dir, PathBuf::from);
-
         Self {
-            path: base
-                .join("com.dnschanger.desktop")
-                .join("logs")
-                .join("app.log"),
+            path: app_folder().join("logs").join("app.log"),
         }
     }
 
@@ -46,4 +41,20 @@ impl FileLog {
             .append(true)
             .open(&self.path)
     }
+}
+
+#[cfg(windows)]
+fn app_folder() -> PathBuf {
+    std::env::var_os("APPDATA")
+        .map_or_else(std::env::temp_dir, PathBuf::from)
+        .join("com.dnschanger.desktop")
+}
+
+#[cfg(not(windows))]
+fn app_folder() -> PathBuf {
+    let folder = |name| std::env::var_os(name).map(PathBuf::from);
+
+    crate::linux::config_paths(folder("XDG_CONFIG_HOME"), folder("HOME"))
+        .and_then(|(data, _)| data.parent().map(Path::to_path_buf))
+        .unwrap_or_else(|| std::env::temp_dir().join("com.dnschanger.desktop"))
 }

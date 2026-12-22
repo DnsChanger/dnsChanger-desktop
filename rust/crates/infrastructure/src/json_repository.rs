@@ -20,6 +20,17 @@ impl JsonAppDataRepository {
         Self { path, legacy_path }
     }
 
+    #[cfg(not(windows))]
+    pub fn for_current_user() -> Result<Self, StoreError> {
+        let folder = |name| std::env::var_os(name).map(PathBuf::from);
+
+        let (path, legacy) = crate::linux::config_paths(folder("XDG_CONFIG_HOME"), folder("HOME"))
+            .ok_or_else(|| StoreError::Read("HOME is not set".into()))?;
+
+        Ok(Self::new(path, legacy))
+    }
+
+    #[cfg(windows)]
     pub fn for_current_user() -> Result<Self, StoreError> {
         let roaming = std::env::var_os("APPDATA")
             .map(PathBuf::from)

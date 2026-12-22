@@ -7,13 +7,12 @@ use dnsc_core::network::{NetworkTarget, switch_plan};
 use dnsc_core::ports::Network;
 use dnsc_core::servers;
 use dnsc_core::service::Status;
+use dnsc_infrastructure::http;
 use dnsc_infrastructure::probe::NetworkProbe;
-use dnsc_infrastructure::{http, windows};
 use serde_json::{Value, json};
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_notification::NotificationExt;
-use tauri_plugin_opener::OpenerExt;
 
 use crate::dto::{InterfaceDto, NewServerDto, ServerDto, SettingsDto, default_server};
 use crate::platform::{self, system};
@@ -44,6 +43,7 @@ pub fn get_state(state: State<AppState>) -> Reply<Value> {
         "defaultServer": data.default_server.as_ref().map(ServerDto::from),
         "servers": list(&data.servers),
         "mock": cfg!(feature = "mock"),
+        "os": if cfg!(windows) { "win32" } else { "linux" },
     }))
 }
 
@@ -108,6 +108,7 @@ pub fn toggle_pin(state: State<AppState>, key: String) -> Reply<Vec<ServerDto>> 
 
 #[tauri::command(async)]
 pub fn set_dns(app: AppHandle, state: State<AppState>, key: String) -> Reply<()> {
+    platform::prepare_changes().map_err(|error| state.report(error))?;
     state.with_service(|service| service.connect(&key))?;
     window::set_connected(&app, true);
 
@@ -116,6 +117,7 @@ pub fn set_dns(app: AppHandle, state: State<AppState>, key: String) -> Reply<()>
 
 #[tauri::command(async)]
 pub fn clear_dns(app: AppHandle, state: State<AppState>) -> Reply<()> {
+    platform::prepare_changes().map_err(|error| state.report(error))?;
     state.with_service(|service| service.disconnect())?;
     window::set_connected(&app, false);
 
@@ -154,7 +156,7 @@ pub fn flush_dns(state: State<AppState>) -> Reply<()> {
 pub async fn ping(address: String) -> Reply<Value> {
     // Off the async workers: Explore pings every server at once.
     let time =
-        tauri::async_runtime::spawn_blocking(move || address.parse().ok().and_then(windows::ping))
+        tauri::async_runtime::spawn_blocking(move || address.parse().ok().and_then(platform::ping))
             .await
             .map_err(|error| error.to_string())?;
 
@@ -292,7 +294,7 @@ pub fn open_browser(app: AppHandle, state: State<AppState>, url: String) {
         return;
     }
 
-    if let Err(error) = app.opener().open_url(url, None::<&str>) {
+    if let Err(error) = platform::open_url(&app, url) {
         state.report(error);
     }
 }
@@ -301,7 +303,7 @@ pub fn open_browser(app: AppHandle, state: State<AppState>, url: String) {
 pub fn open_log(app: AppHandle, state: State<AppState>) {
     let path = state.log.path().display().to_string();
 
-    if let Err(error) = app.opener().open_path(path, None::<&str>) {
+    if let Err(error) = platform::open_path(&app, path) {
         state.report(error);
     }
 }
@@ -315,7 +317,8 @@ pub fn open_devtools(window: tauri::WebviewWindow) {
 pub fn close_window(app: AppHandle, state: State<AppState>) {
     let to_tray = state
         .load()
-        .is_ok_and(|data| data.settings.minimize_to_tray);
+        .is_ok_and(|data| data.settings.minimize_to_tray)
+        && platform::can_hide_to_tray();
 
     if !to_tray {
         app.exit(0);

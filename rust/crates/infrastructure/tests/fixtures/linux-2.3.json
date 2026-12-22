@@ -1,0 +1,7 @@
+{
+	"dnsList": [
+		{ "key": "mine", "name": "Mine", "servers": ["9.9.9.9", "149.112.112.112"], "avatar": "", "rate": 0, "tags": [], "isPin": true }
+	],
+	"settings": { "lng": "fa", "startUp": true, "autoUpdate": true, "minimize_tray": true, "network_interface": "Auto", "use_analytic": false },
+	"defaultServer": null
+}

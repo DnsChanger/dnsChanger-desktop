@@ -14,6 +14,7 @@ pub fn show(app: &AppHandle) {
 }
 
 /// The taskbar badge shown while connected.
+#[cfg(windows)]
 pub fn set_connected(app: &AppHandle, connected: bool) {
     let Some(window) = app.get_webview_window("main") else {
         return;
@@ -24,6 +25,25 @@ pub fn set_connected(app: &AppHandle, connected: bool) {
     ));
 
     let _ = window.set_overlay_icon(badge.ok().filter(|_| connected));
+}
+
+/// Linux has no taskbar badge, so the tray icon itself shows the connection.
+#[cfg(target_os = "linux")]
+pub fn set_connected(app: &AppHandle, connected: bool) {
+    let Some(tray) = app.tray_by_id(TRAY_ID) else {
+        return;
+    };
+
+    let badge = Image::from_bytes(include_bytes!(
+        "../../../../public/icons/icon-connected.png"
+    ));
+    let icon = if connected {
+        badge.ok()
+    } else {
+        app.default_window_icon().cloned()
+    };
+
+    let _ = tray.set_icon(icon);
 }
 
 pub fn hide_to_tray(app: &AppHandle) -> tauri::Result<()> {

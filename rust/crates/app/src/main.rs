@@ -1,22 +1,27 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 mod commands;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 mod dto;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 mod platform;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 mod state;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 mod updates;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 mod window;
 
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 fn main() {
+    // The 2.3 updater runs a new AppImage once just to "install" it, and waits for it.
+    if std::env::var_os("APPIMAGE_EXIT_AFTER_INSTALL").is_some() {
+        return;
+    }
+
     let verifying = std::env::args().any(|argument| argument == "--verify");
-    let mut state = state::AppState::new().expect("the user profile has no APPDATA folder");
+    let mut state = state::AppState::new().expect("the user has no folder for settings");
     state.verifying = verifying;
 
     let mut builder = tauri::Builder::default();
@@ -78,7 +83,7 @@ fn main() {
 
 /// `--verify` is how the installer asks whether this install works before it removes
 /// 2.3.x. The screens asking for the state ends it with success; silence is failure.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 fn give_up_after(limit: std::time::Duration) {
     std::thread::spawn(move || {
         std::thread::sleep(limit);
@@ -87,7 +92,7 @@ fn give_up_after(limit: std::time::Duration) {
 }
 
 /// Shows the window, or goes straight to the tray when Windows started the app.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "linux"))]
 fn open(app: &tauri::AppHandle) {
     use tauri::Manager;
 
@@ -102,6 +107,7 @@ fn open(app: &tauri::AppHandle) {
     }
 
     let hidden = settings.minimize_to_tray
+        && platform::can_hide_to_tray()
         && std::env::args().any(|argument| argument == "--startup")
         && window::hide_to_tray(app).is_ok();
 
@@ -110,7 +116,7 @@ fn open(app: &tauri::AppHandle) {
     }
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "linux")))]
 fn main() {
-    eprintln!("Only Windows is supported so far");
+    eprintln!("This system is not supported yet");
 }
