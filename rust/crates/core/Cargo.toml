@@ -1,0 +1,8 @@
+[package]
+name = "dnsc-core"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

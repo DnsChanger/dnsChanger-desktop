@@ -98,3 +98,6 @@ dist
 .env
 dev-app-update.yml
 diff.txt
+
+# Rust
+rust/target/
