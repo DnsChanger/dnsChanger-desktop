@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'react-hot-toast'
-import { TbCheck, TbRefresh, TbSitemap, TbWifi } from 'react-icons/tb'
+import { TbArrowsExchange, TbCheck, TbRefresh, TbSitemap, TbWifi } from 'react-icons/tb'
 
 import { useI18nContext } from '../../../i18n/i18n-react'
 import { settingStore } from '../../app'
-import { Button } from '../../component/button/button'
 import { cn } from '../../utils/cn'
 import { ToggleSwitch } from '../../component/toggle/toggle-switch.component'
 
@@ -69,133 +68,136 @@ export function NetworkSwitchTool() {
 		toast.success(`DNS Target: ${name === 'Auto' ? 'Auto' : name}`)
 	}
 
+	const targetChip = (name: string, disabled = false) => {
+		const isTarget = activeDnsAdapter === name
+
+		return (
+			<button
+				type="button"
+				aria-pressed={isTarget}
+				disabled={disabled}
+				onClick={() => handleSetDnsTarget(name)}
+				className={cn(
+					'flex h-7 shrink-0 items-center gap-1 rounded-lg px-2.5 text-xs font-medium transition-colors disabled:opacity-40',
+					isTarget
+						? 'bg-primary/12 text-primary-text'
+						: 'bg-well text-muted enabled:hover:text-base-content'
+				)}
+			>
+				{isTarget && <TbCheck size={14} />}
+				{isTarget ? LL.toolbox.dnsTarget() : LL.toolbox.setTarget()}
+			</button>
+		)
+	}
+
 	return (
-		<div className="flex h-full flex-col gap-2">
-			<div className="flex items-center justify-between">
+		<div className="flex min-h-0 flex-1 flex-col gap-2">
+			<div className="flex h-8 shrink-0 items-center justify-between">
 				<p className="text-xs text-muted">
 					{LL.toolbox.adapters()} ({interfaces.length})
 				</p>
-				<div className="flex items-center gap-1">
-					<Button
-						size="xs"
-						isPrimary={activeDnsAdapter === 'Auto'}
-						className="h-7 px-3"
-						onClick={() => handleSetDnsTarget('Auto')}
-					>
-						{LL.toolbox.autoDetect()}
-					</Button>
-					<button
-						type="button"
-						onClick={fetchInterfaces}
-						disabled={loading}
-						className="icon-btn"
-						aria-label={LL.common.refresh()}
-						title={LL.common.refresh()}
-					>
-						<TbRefresh
-							size={16}
-							className={loading ? 'animate-spin-slow' : ''}
-						/>
-					</button>
-				</div>
+				<button
+					type="button"
+					onClick={fetchInterfaces}
+					disabled={loading}
+					className="icon-btn"
+					aria-label={LL.common.refresh()}
+					title={LL.common.refresh()}
+				>
+					<TbRefresh size={16} className={loading ? 'animate-spin-slow' : ''} />
+				</button>
 			</div>
 
-			{loading ? (
-				<div className="card-surface flex flex-1 flex-col items-center justify-center gap-2 text-xs text-muted">
-					<span className="loading loading-spinner loading-sm" />
-					{LL.toolbox.scanning()}
-				</div>
-			) : interfaces.length === 0 ? (
-				<div className="card-surface flex flex-1 items-center justify-center text-xs text-muted">
-					{LL.toolbox.noAdapters()}
-				</div>
-			) : (
-				<div className="grid grid-cols-2 gap-2 overflow-y-auto">
-					{interfaces.map((item) => {
-						const isWireless = item.type === 'Wireless'
-						const isDnsTarget = activeDnsAdapter === item.name
+			<ul className="card-surface min-h-0 flex-1 divide-y divide-line overflow-y-auto px-3">
+				<li className="flex h-13 items-center gap-2.5">
+					<TbArrowsExchange size={18} className="shrink-0 text-muted" />
+					<div className="min-w-0 flex-1">
+						<h4 className="truncate text-[13px] font-semibold">
+							{LL.toolbox.autoDetect()}
+						</h4>
+						<p className="truncate text-xs text-muted">
+							{LL.toolbox.autoDetectHint()}
+						</p>
+					</div>
+					{targetChip('Auto')}
+					<span className="w-10 shrink-0" />
+				</li>
+
+				{loading && (
+					<li className="flex h-13 items-center justify-center gap-2 text-xs text-muted">
+						<span className="loading loading-spinner loading-sm" />
+						{LL.toolbox.scanning()}
+					</li>
+				)}
+
+				{!loading && interfaces.length === 0 && (
+					<li className="flex h-13 items-center justify-center text-xs text-muted">
+						{LL.toolbox.noAdapters()}
+					</li>
+				)}
+
+				{!loading &&
+					interfaces.map((item) => {
+						const Icon = item.type === 'Wireless' ? TbWifi : TbSitemap
+
 						const isEnabled = item.admin_state
 							? item.admin_state === 'Enabled'
 							: !!item.gateway_ip || !!item.ip_address
+
 						const isConnected =
 							item.connection_state === 'Connected' || !!item.gateway_ip
 
 						return (
-							<div
+							<li
 								key={item.name}
-								className={cn(
-									'card-surface min-w-0 p-3',
-									isDnsTarget && 'border-primary'
-								)}
+								className="flex h-13 items-center gap-2.5"
 							>
-								<div className="flex items-center gap-3">
-									<span className="shrink-0 text-muted">
-										{isWireless ? (
-											<TbWifi size={18} />
-										) : (
-											<TbSitemap size={18} />
+								<Icon size={18} className="shrink-0 text-muted" />
+
+								<div className="min-w-0 flex-1">
+									<h4
+										className="truncate text-[13px] font-semibold"
+										title={item.name}
+									>
+										<bdi>{item.name}</bdi>
+									</h4>
+									<p
+										className={cn(
+											'truncate text-xs',
+											isEnabled && isConnected
+												? 'text-success'
+												: 'text-muted'
 										)}
-									</span>
-
-									<div className="min-w-0 flex-1">
-										<h4
-											className="truncate text-[13px] font-medium"
-											title={item.name}
-										>
-											{item.name}
-										</h4>
-										<p
-											className={cn(
-												'text-xs',
-												isEnabled && isConnected
-													? 'text-success'
-													: 'text-muted'
-											)}
-										>
-											{!isEnabled
-												? LL.common.disabled()
-												: isConnected
-													? LL.common.connected()
-													: LL.common.disconnected()}
-										</p>
-									</div>
-
-									<ToggleSwitch
-										enabled={isEnabled}
-										loading={switching === item.name}
-										label={item.name}
-										onToggle={() =>
-											handleToggleInterface(item.name, isEnabled)
-										}
-									/>
+									>
+										{!isEnabled
+											? LL.common.disabled()
+											: isConnected
+												? LL.common.connected()
+												: LL.common.disconnected()}
+										{isEnabled && item.ip_address && (
+											<>
+												{' · '}
+												<bdi dir="ltr">{item.ip_address}</bdi>
+											</>
+										)}
+									</p>
 								</div>
 
-								<div className="mt-2 flex h-9 items-end justify-between gap-2 border-t border-line text-xs text-muted">
-									<span className="flex h-7 min-w-0 items-center truncate tabular-nums">
-										{item.ip_address || LL.toolbox.noIp()}
-									</span>
+								{(isEnabled || activeDnsAdapter === item.name) &&
+									targetChip(item.name, !isEnabled)}
 
-									{isDnsTarget ? (
-										<span className="flex h-7 shrink-0 items-center gap-1 font-medium text-primary">
-											<TbCheck size={14} />
-											{LL.toolbox.dnsTarget()}
-										</span>
-									) : (
-										<button
-											type="button"
-											disabled={!isEnabled}
-											onClick={() => handleSetDnsTarget(item.name)}
-											className="btn btn-ghost btn-xs -me-2 h-7 shrink-0 font-medium"
-										>
-											{LL.toolbox.setTarget()}
-										</button>
-									)}
-								</div>
-							</div>
+								<ToggleSwitch
+									enabled={isEnabled}
+									loading={switching === item.name}
+									label={item.name}
+									onToggle={() =>
+										handleToggleInterface(item.name, isEnabled)
+									}
+								/>
+							</li>
 						)
 					})}
-				</div>
-			)}
+			</ul>
 		</div>
 	)
 }

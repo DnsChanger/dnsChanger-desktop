@@ -557,6 +557,50 @@ type RootTranslation = {
 	}
 	toolbox: {
 		/**
+		 * The app picks the adapter in use
+		 */
+		autoDetectHint: string
+		/**
+		 * Turn off in
+		 */
+		turnOffIn: string
+		/**
+		 * Turns off today at
+		 */
+		offToday: string
+		/**
+		 * Turns off on {date} at
+		 */
+		offOn: RequiredParams<'date'>
+		/**
+		 * Turns off at {time}
+		 */
+		offAt: RequiredParams<'time'>
+		/**
+		 * In {time}
+		 */
+		inDuration: RequiredParams<'time'>
+		/**
+		 * Cancel shutdown
+		 */
+		cancelShutdown: string
+		/**
+		 * Cancel a shutdown set earlier
+		 */
+		cancelEarlier: string
+		/**
+		 * Pick a time in the future
+		 */
+		pickFuture: string
+		/**
+		 * That did not work, try again
+		 */
+		scheduleFailed: string
+		/**
+		 * Shutdown cancelled
+		 */
+		cancelled: string
+		/**
 		 * ا​ب​ز​ا​ر​ه​ا​ی​ ​ک​ا​ر​ب​ر​د​ی​ ​ش​ب​ک​ه​ ​و​ ​س​ی​س​ت​م
 		 */
 		subtitle: string
@@ -1344,6 +1388,50 @@ export type TranslationFunctions = {
 		devTools: () => LocalizedString
 	}
 	toolbox: {
+		/**
+		 * The app picks the adapter in use
+		 */
+		autoDetectHint: () => LocalizedString
+		/**
+		 * Turn off in
+		 */
+		turnOffIn: () => LocalizedString
+		/**
+		 * Turns off today at
+		 */
+		offToday: () => LocalizedString
+		/**
+		 * Turns off on {date} at
+		 */
+		offOn: (arg: { date: string }) => LocalizedString
+		/**
+		 * Turns off at {time}
+		 */
+		offAt: (arg: { time: string }) => LocalizedString
+		/**
+		 * In {time}
+		 */
+		inDuration: (arg: { time: string }) => LocalizedString
+		/**
+		 * Cancel shutdown
+		 */
+		cancelShutdown: () => LocalizedString
+		/**
+		 * Cancel a shutdown set earlier
+		 */
+		cancelEarlier: () => LocalizedString
+		/**
+		 * Pick a time in the future
+		 */
+		pickFuture: () => LocalizedString
+		/**
+		 * That did not work, try again
+		 */
+		scheduleFailed: () => LocalizedString
+		/**
+		 * Shutdown cancelled
+		 */
+		cancelled: () => LocalizedString
 		/**
 		 * ابزارهای کاربردی شبکه و سیستم
 		 */

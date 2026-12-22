@@ -1,7 +1,7 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'react-hot-toast'
 import ReactGA from 'react-ga4'
-import { TbAlertCircle, TbCopy, TbMapPin, TbRefresh, TbServer } from 'react-icons/tb'
+import { TbAlertCircle, TbCopy, TbRefresh } from 'react-icons/tb'
 
 import { useI18nContext } from '../../../i18n/i18n-react'
 import { Button } from '../../component/button/button'
@@ -82,7 +82,7 @@ export function MyIpTool() {
 
 	if (loading) {
 		return (
-			<div className="card-surface flex h-full flex-col items-center justify-center gap-2 text-xs text-muted">
+			<div className="card-surface flex flex-1 flex-col items-center justify-center gap-2 text-xs text-muted">
 				<span className="loading loading-spinner loading-sm" />
 				{LL.toolbox.detectingIp()}
 			</div>
@@ -91,7 +91,7 @@ export function MyIpTool() {
 
 	if (error || !data) {
 		return (
-			<div className="card-surface flex h-full flex-col items-center justify-center gap-3 text-sm">
+			<div className="card-surface flex flex-1 flex-col items-center justify-center gap-3 text-sm">
 				<TbAlertCircle size={24} className="text-error" />
 				{error}
 				<Button size="sm" onClick={fetchIpInfo}>
@@ -110,12 +110,28 @@ export function MyIpTool() {
 			? `${location.latitude}, ${location.longitude}`
 			: none
 
+	const rows: [label: string, value: string][] = [
+		[
+			LL.toolbox.country(),
+			location?.country_name
+				? `${location.country_name} (${location.country ?? '-'})`
+				: none,
+		],
+		[LL.toolbox.city(), city || none],
+		[LL.toolbox.continent(), location?.continent_name || none],
+		[LL.toolbox.isp(), data.as?.name || none],
+		[LL.toolbox.asn(), data.as?.number ? `AS${data.as.number}` : none],
+		[LL.toolbox.timezone(), location?.timezone?.name || none],
+		[LL.toolbox.coordinates(), coordinates],
+		[LL.toolbox.source(), location?.source || none],
+	]
+
 	return (
-		<div className="flex flex-col gap-3">
-			<div className="card-surface flex items-center gap-1 px-4 py-3">
+		<div className="flex min-h-0 flex-1 flex-col gap-2">
+			<div className="card-surface flex shrink-0 items-center gap-1 px-4 py-3">
 				<div className="min-w-0 flex-1">
 					<p className="text-xs text-muted">{LL.toolbox.publicIp()}</p>
-					<p className="mt-0.5 truncate text-lg font-semibold tabular-nums">
+					<p className="mt-0.5 truncate text-2xl font-bold tabular-nums">
 						<bdi dir="ltr">{data.ip}</bdi>
 					</p>
 				</div>
@@ -139,54 +155,7 @@ export function MyIpTool() {
 				</button>
 			</div>
 
-			<div className="grid grid-cols-2 gap-3">
-				<Details
-					title={LL.toolbox.location()}
-					icon={<TbMapPin size={16} />}
-					rows={[
-						[
-							LL.toolbox.country(),
-							location?.country_name
-								? `${location.country_name} (${location.country ?? '-'})`
-								: none,
-						],
-						[LL.toolbox.city(), city || none],
-						[LL.toolbox.continent(), location?.continent_name || none],
-						[LL.toolbox.timezone(), location?.timezone?.name || none],
-					]}
-				/>
-				<Details
-					title={LL.toolbox.provider()}
-					icon={<TbServer size={16} />}
-					rows={[
-						[
-							LL.toolbox.asn(),
-							data.as?.number ? `AS${data.as.number}` : none,
-						],
-						[LL.toolbox.isp(), data.as?.name || none],
-						[LL.toolbox.coordinates(), coordinates],
-						[LL.toolbox.source(), location?.source || none],
-					]}
-				/>
-			</div>
-		</div>
-	)
-}
-
-interface DetailsProps {
-	title: string
-	icon: ReactNode
-	rows: [label: string, value: string][]
-}
-
-function Details({ title, icon, rows }: DetailsProps) {
-	return (
-		<section className="card-surface min-w-0 p-4">
-			<h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-				<span className="text-primary">{icon}</span>
-				{title}
-			</h3>
-			<dl className="text-xs">
+			<dl className="card-surface min-h-0 flex-1 divide-y divide-line overflow-y-auto px-4 py-1 text-xs">
 				{rows.map(([label, value]) => (
 					<div key={label} className="flex justify-between gap-3 py-1.5">
 						<dt className="shrink-0 text-muted">{label}</dt>
@@ -196,6 +165,6 @@ function Details({ title, icon, rows }: DetailsProps) {
 					</div>
 				))}
 			</dl>
-		</section>
+		</div>
 	)
 }

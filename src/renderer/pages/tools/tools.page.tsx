@@ -1,36 +1,31 @@
 import { useEffect, useMemo, useState } from 'react'
 import ReactGA from 'react-ga4'
-import { TbArrowLeft, TbChevronRight } from 'react-icons/tb'
 
 import { useI18nContext } from '../../../i18n/i18n-react'
+import { cn } from '../../utils/cn'
 import { tools, type ToolDefinition } from './tools.registry'
 
 export function ToolsPage() {
 	const { LL } = useI18nContext()
-	const [activeTool, setActiveTool] = useState<ToolDefinition | null>(null)
-
-	const currentPlatform = useMemo(() => {
-		return window.os?.os || 'win32'
-	}, [])
+	const [selectedKey, setSelectedKey] = useState<string>()
 
 	const availableTools = useMemo(() => {
-		return tools.filter((tool) => tool.platforms.includes(currentPlatform as any))
-	}, [currentPlatform])
+		const platform = window.os?.os || 'win32'
+
+		return tools.filter((tool) => tool.platforms.includes(platform as any))
+	}, [])
+
+	const activeTool =
+		availableTools.find((tool) => tool.key === selectedKey) ?? availableTools[0]
+
+	const ActiveTool = activeTool.component
 
 	useEffect(() => {
-		if (activeTool) {
-			ReactGA.send({
-				hitType: 'pageview',
-				page: `/tools/${activeTool.key}`,
-				title: `Tool - ${activeTool.name}`,
-			})
-		} else {
-			ReactGA.send({
-				hitType: 'pageview',
-				page: '/tools',
-				title: 'Tools',
-			})
-		}
+		ReactGA.send({
+			hitType: 'pageview',
+			page: `/tools/${activeTool.key}`,
+			title: `Tool - ${activeTool.name}`,
+		})
 	}, [activeTool])
 
 	const handleSelectTool = (tool: ToolDefinition) => {
@@ -39,67 +34,38 @@ export function ToolsPage() {
 			action: 'OPEN_TOOL',
 			label: tool.name,
 		})
-		setActiveTool(tool)
-	}
-
-	if (activeTool) {
-		const ActiveTool = activeTool.component
-
-		return (
-			<div className="flex h-full flex-col gap-3 px-8 pt-1 pb-4">
-				<div className="flex h-8 shrink-0 items-center gap-2">
-					<button
-						type="button"
-						onClick={() => setActiveTool(null)}
-						className="icon-btn -ms-1"
-						aria-label={LL.common.back()}
-						title={LL.common.back()}
-					>
-						<TbArrowLeft size={18} className="rtl:-scale-x-100" />
-					</button>
-					<h2 className="text-base font-semibold">
-						{LL.toolbox[activeTool.titleKey]()}
-					</h2>
-				</div>
-
-				<div className="min-h-0 flex-1 overflow-y-auto">
-					<ActiveTool />
-				</div>
-			</div>
-		)
+		setSelectedKey(tool.key)
 	}
 
 	return (
-		<div className="h-full overflow-y-auto px-8 pt-1 pb-4">
-			<h1 className="text-base font-semibold">{LL.nav.tools()}</h1>
-			<p className="mt-0.5 mb-4 text-xs text-muted">{LL.toolbox.subtitle()}</p>
-
-			<div className="card-surface divide-y divide-line overflow-hidden">
+		<div className="tools flex h-full gap-2 px-6 pt-1 pb-3">
+			<nav className="flex w-[196px] shrink-0 flex-col gap-1">
 				{availableTools.map((tool) => (
 					<button
 						key={tool.key}
 						type="button"
+						aria-current={tool.key === activeTool.key ? 'page' : undefined}
+						title={LL.toolbox[`${tool.titleKey}Hint`]()}
 						onClick={() => handleSelectTool(tool)}
-						className="flex w-full items-center gap-4 px-4 py-3.5 text-start transition-colors duration-150 hover:bg-base-200"
+						className={cn(
+							'flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-1.5 text-start text-[13px] font-medium transition-colors duration-150',
+							tool.key === activeTool.key
+								? 'bg-primary/12 text-primary-text'
+								: 'text-muted hover:bg-base-100 hover:text-base-content'
+						)}
 					>
-						<tool.icon size={22} className="shrink-0 text-primary" />
-
-						<span className="min-w-0 flex-1">
-							<span className="block text-sm font-medium">
-								{LL.toolbox[tool.titleKey]()}
-							</span>
-							<span className="mt-0.5 block text-xs text-muted">
-								{LL.toolbox[`${tool.titleKey}Hint`]()}
-							</span>
-						</span>
-
-						<TbChevronRight
-							size={18}
-							className="shrink-0 text-muted rtl:-scale-x-100"
-						/>
+						<tool.icon size={18} className="shrink-0" />
+						{LL.toolbox[tool.titleKey]()}
 					</button>
 				))}
-			</div>
+			</nav>
+
+			<section
+				className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto"
+				aria-label={LL.toolbox[activeTool.titleKey]()}
+			>
+				<ActiveTool />
+			</section>
 		</div>
 	)
 }

@@ -90,7 +90,8 @@ img {
 
 	/* Home and Explore have no borders: surfaces alone separate things. */
 	.home .card-surface,
-	.explore .card-surface {
+	.explore .card-surface,
+.tools .card-surface {
 		border-color: transparent;
 		border-radius: 1rem;
 	}
