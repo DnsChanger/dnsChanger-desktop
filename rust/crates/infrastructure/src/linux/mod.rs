@@ -1,7 +1,9 @@
 //! The Linux side. Everything here reaches the system through `Tools` and paths it is
 //! given, so it also builds, and is tested, on other systems.
 
+pub mod adapters;
 pub mod nmcli;
+pub mod resolved;
 pub mod state;
 pub mod tool;
 
