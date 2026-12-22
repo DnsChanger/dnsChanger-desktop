@@ -23,3 +23,18 @@ jobs:
 
       - name: DNS round trip
         run: cargo test --manifest-path rust/Cargo.toml -p dnsc-infrastructure --test round_trip -- --ignored
+
+      - name: Service round trip
+        shell: pwsh
+        run: |
+          cargo build --manifest-path rust/Cargo.toml --release -p dnsc-service
+          $folder = "$env:ProgramFiles\DNS Changer"
+          New-Item -ItemType Directory -Force $folder | Out-Null
+          Copy-Item rust/target/release/dnsc-service.exe $folder
+          & "$folder\dnsc-service.exe" install
+          if ($LASTEXITCODE) { exit 1 }
+          Start-Sleep -Seconds 3
+          cargo test --manifest-path rust/Cargo.toml -p dnsc-infrastructure --test service_round_trip -- --ignored
+          $result = $LASTEXITCODE
+          & "$folder\dnsc-service.exe" uninstall
+          exit $result
