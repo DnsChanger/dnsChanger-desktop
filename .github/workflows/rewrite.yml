@@ -106,3 +106,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/release/test-upgrade.ps1 -Installer "$PWD\rust\target\release\package\DNS-Changer-win-x64-3.0.0.exe"
+
+      - name: Update from inside 2.3.14, with the test kit
+        run: |
+          ./scripts/release/testkit/build.ps1 -NoBuild
+          ./scripts/release/test-in-app-update.ps1
