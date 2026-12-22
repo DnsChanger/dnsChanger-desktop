@@ -1,6 +1,7 @@
 pub mod http;
 mod json_repository;
 mod legacy;
+pub mod linux;
 pub mod log;
 pub mod mock;
 pub mod old_app;
