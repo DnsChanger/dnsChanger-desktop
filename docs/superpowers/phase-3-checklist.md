@@ -4,6 +4,8 @@ Checked on 2026-12-22. The service was not installed on the development machine.
 
 ## Checked (automated, or seen locally)
 
+- CI run 51008856311 (Windows Server runner): real DNS set, read back and reset, directly and through the installed service.
+
 - The service's rules refuse unknown adapters and unusable addresses.
 - The pipe: round trip and errors; garbage, oversized and silent clients; a server outside the service session is ignored.
 - The app uses the service when present and does the work itself when not.
@@ -13,7 +15,7 @@ Checked on 2026-12-22. The service was not installed on the development machine.
 
 ## Not checked
 
-- The installed service changing DNS: the CI step "Service round trip" does this after a push.
+- The app window driving the installed service (CI tests the service, not the screens).
 - "Survives reboot; no UAC prompt per connect": needs a VM.
 - The pipe's access rules from a standard (non-administrator) account and from a second signed-in user.
 - Start with Windows on the real `Run` key, and `--startup` hiding to the tray.
