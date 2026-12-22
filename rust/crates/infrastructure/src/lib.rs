@@ -4,6 +4,7 @@ mod legacy;
 pub mod log;
 pub mod mock;
 pub mod probe;
+pub mod update;
 
 #[cfg(windows)]
 pub mod windows;

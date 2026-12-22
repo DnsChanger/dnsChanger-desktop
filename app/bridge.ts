@@ -161,7 +161,7 @@ export async function createBridge(invoke: Invoke, environment: Environment) {
 			}
 		},
 
-		// Updating from the app arrives with the upgrade path in phase 4.
+		// The Rust side updates by itself; no screen asks for it.
 		async checkUpdate() {
 			return { updateInfo: null }
 		},

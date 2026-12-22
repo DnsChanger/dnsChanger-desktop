@@ -8,6 +8,8 @@ mod platform;
 #[cfg(windows)]
 mod state;
 #[cfg(windows)]
+mod updates;
+#[cfg(windows)]
 mod window;
 
 #[cfg(windows)]
@@ -24,6 +26,7 @@ fn main() {
         .manage(state)
         .setup(|app| {
             open(app.handle());
+            updates::watch(app.handle().clone());
 
             Ok(())
         })

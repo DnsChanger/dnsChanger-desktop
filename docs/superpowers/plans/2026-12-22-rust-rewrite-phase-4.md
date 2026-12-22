@@ -28,7 +28,7 @@ nothing is released, and no installer is run on the development machine.
 
 ## Waiting on the owner
 
-Code signing certificate; the key for Tauri's updater (3.x to 3.y); which WebView2 mode to ship.
+Code signing certificate. (Decided: updates use the small installer. The app updates itself from `latest.yml`, so no updater key is needed.)
 
 ## Tasks
 

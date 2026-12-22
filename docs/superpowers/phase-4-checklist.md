@@ -19,18 +19,22 @@ Sizes: 5.5 MB with the WebView2 bootstrapper, 288.9 MB with WebView2 bundled (2.
 - [ ] Clicking through the installer by hand
 - [ ] The screens of the upgraded app
 
+## Built after the upgrade run, unit tests only
+
+- [x] With auto update on, the app reads `latest.yml`, checks size and SHA-512, then runs the installer
+- [x] Staged rollout respected; older versions never offered
+- [ ] A real 3.x to 3.y update, including the UAC prompt (needs two releases or a test feed)
+
 ## Not built
 
-- [ ] The new app checking for updates (required before any release)
-- [ ] Code signing
+- [ ] Code signing: updates are only as trustworthy as the GitHub release, as in 2.3.x
 
 ## Owner decisions
 
-- [ ] WebView2: bootstrapper or bundled
-- [ ] Updater signing key (kept by the owner)
+- [x] Updates use the small installer (5.5 MB); the bundled one is a separate download
 - [ ] Code signing certificate
 
 ## Release files
 
-`scripts/release/package.ps1 [-WebView2 bootstrapper] [-Staging 10]` writes the installer and `latest.yml`.
+`scripts/release/package.ps1 [-Offline] [-Staging 10]` writes the installers and `latest.yml`.
 The upgrade test runs when a commit message contains `[upgrade]`.

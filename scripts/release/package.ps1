@@ -1,11 +1,11 @@
-# Builds the Windows installer and latest.yml into rust/target/release/package. Publishes nothing.
+# Builds the Windows installers and latest.yml into rust/target/release/package. Publishes nothing.
+#
+# The small installer is what updates use: it downloads WebView2 if the machine has none.
 param(
-	# offline: needs no internet to install. bootstrapper: small, downloads WebView2 if missing.
-	# skip: for checking the build only; never release it.
-	[ValidateSet('offline', 'bootstrapper', 'skip')]
-	[string]$WebView2 = 'offline',
+	# Also build the installer that carries WebView2, for people who download it by hand.
+	[switch]$Offline,
 
-	# Offer the update to this percentage of 2.3.x users.
+	# Offer the update to this percentage of users.
 	[ValidateRange(0, 100)]
 	[int]$Staging = 0
 )
@@ -14,6 +14,7 @@ $ErrorActionPreference = 'Stop'
 
 $root = (Resolve-Path "$PSScriptRoot\..\..").Path
 $release = "$root\rust\target\release"
+$package = "$release\package"
 
 function Invoke-Checked([scriptblock]$Command) {
 	& $Command
@@ -23,31 +24,34 @@ function Invoke-Checked([scriptblock]$Command) {
 	}
 }
 
+function Build-Installer([string]$Mode, [string]$Name) {
+	$override = "$package\webview.conf.json"
+	Set-Content $override "{`"bundle`":{`"windows`":{`"webviewInstallMode`":{`"type`":`"$Mode`",`"silent`":true}}}}" -Encoding ascii
+
+	Remove-Item "$release\bundle\nsis\*.exe" -ErrorAction SilentlyContinue
+
+	Push-Location "$root\rust\crates\app"
+	Invoke-Checked { npx tauri build --config tauri.bundle.conf.json --config $override | Out-Host }
+	Pop-Location
+
+	Copy-Item "$release\bundle\nsis\*.exe" "$package\$Name"
+
+	"{0}  ({1:N1} MB)" -f "$package\$Name", ((Get-Item "$package\$Name").Length / 1MB) | Out-Host
+}
+
+New-Item -ItemType Directory -Force $package | Out-Null
+Remove-Item "$package\*" -Recurse -Force
+
 Invoke-Checked { cargo build --manifest-path "$root\rust\Cargo.toml" --release -p dnsc-service }
 
-$mode = @{
-	offline      = 'offlineInstaller'
-	bootstrapper = 'embedBootstrapper'
-	skip         = 'skip'
-}[$WebView2]
-
-New-Item -ItemType Directory -Force "$release\package" | Out-Null
-$override = "$release\package\webview.conf.json"
-# `silent` is not allowed with skip; null removes it from the merged configuration.
-$silent = if ($WebView2 -eq 'skip') { 'null' } else { 'true' }
-Set-Content $override "{`"bundle`":{`"windows`":{`"webviewInstallMode`":{`"type`":`"$mode`",`"silent`":$silent}}}}" -Encoding ascii
-
-Remove-Item "$release\bundle\nsis\*.exe" -ErrorAction SilentlyContinue
-
-Push-Location "$root\rust\crates\app"
-Invoke-Checked { npx tauri build --config tauri.bundle.conf.json --config $override }
-Pop-Location
-
 $version = (Get-Content "$root\rust\crates\app\tauri.conf.json" -Raw | ConvertFrom-Json).version
-$installer = "$release\package\DNS-Changer-win-x64-$version.exe"
-Copy-Item "$release\bundle\nsis\*.exe" $installer
+$name = "DNS-Changer-win-x64-$version"
+
+Build-Installer 'embedBootstrapper' "$name.exe"
 
 $share = if ($Staging) { @("$Staging") } else { @() }
-Invoke-Checked { node "$PSScriptRoot\latest-yml.mjs" $installer $version @share }
+Invoke-Checked { node "$PSScriptRoot\latest-yml.mjs" "$package\$name.exe" $version @share }
 
-"{0}  ({1:N1} MB)" -f $installer, ((Get-Item $installer).Length / 1MB)
+if ($Offline) {
+	Build-Installer 'offlineInstaller' "$name-offline.exe"
+}

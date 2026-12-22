@@ -1,14 +1,20 @@
 //! Everything that changes the computer, chosen here: real, or in mock mode pretend.
 
-pub use imp::{System, cancel_shutdown, register_startup, repository, schedule_shutdown, system};
+pub use imp::{
+    System, cancel_shutdown, register_startup, repository, schedule_shutdown, system, update,
+};
 
 #[cfg(not(feature = "mock"))]
 mod imp {
+    use std::path::PathBuf;
+
     use dnsc_core::error::{DnsError, StoreError};
+    use dnsc_core::update::offered;
     use dnsc_infrastructure::JsonAppDataRepository;
+    use dnsc_infrastructure::update;
     use dnsc_infrastructure::windows::pipe::{PIPE_NAME, SERVICE_SESSION};
     use dnsc_infrastructure::windows::{
-        Routed, Startup, WindowsDnsGateway, WindowsNetwork, shutdown,
+        Routed, Startup, WindowsDnsGateway, WindowsNetwork, installer, shutdown,
     };
 
     /// Windows as the app changes it: through the service when one is running.
@@ -50,6 +56,27 @@ mod imp {
 
         result.map_err(|error| error.to_string())
     }
+
+    /// Starts the installer of a newer release, if there is one. `declined` holds a version
+    /// Windows refused to start, so the user is not asked about it again until a restart.
+    pub fn update(declined: &mut Option<String>) -> Result<(), String> {
+        let release = update::latest(update::FEED)?;
+
+        let local = std::env::var_os("LOCALAPPDATA").ok_or("no local app data folder")?;
+        let folder = PathBuf::from(local).join("com.dnschanger.desktop");
+
+        if !offered(&release, env!("CARGO_PKG_VERSION"), update::bucket(&folder))
+            || declined.as_deref() == Some(release.version.as_str())
+        {
+            return Ok(());
+        }
+
+        let installer = update::download(update::FEED, &release, &folder.join("updates"))?;
+
+        // The installer closes this app and starts the new one.
+        installer::run(&installer, "/UPDATE --updated --force-run")
+            .inspect_err(|_| *declined = Some(release.version))
+    }
 }
 
 #[cfg(feature = "mock")]
@@ -85,6 +112,10 @@ mod imp {
     pub fn cancel_shutdown() {}
 
     pub fn register_startup(_enabled: bool) -> Result<(), String> {
+        Ok(())
+    }
+
+    pub fn update(_declined: &mut Option<String>) -> Result<(), String> {
         Ok(())
     }
 }

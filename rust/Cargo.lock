@@ -784,10 +784,12 @@ dependencies = [
 name = "dnsc-infrastructure"
 version = "3.0.0"
 dependencies = [
+ "base64 0.23.1",
  "dnsc-core",
  "reqwest",
  "serde",
  "serde_json",
+ "sha2",
  "tokio",
  "uuid",
  "windows-sys 0.101.0",

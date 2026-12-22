@@ -6,3 +6,4 @@ pub mod ports;
 pub mod privileged;
 pub mod servers;
 pub mod service;
+pub mod update;

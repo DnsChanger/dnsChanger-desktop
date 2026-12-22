@@ -1,5 +1,6 @@
 mod adapters;
 mod dns;
+pub mod installer;
 mod interfaces;
 mod network;
 mod ping;

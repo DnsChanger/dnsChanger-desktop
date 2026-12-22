@@ -96,8 +96,8 @@ jobs:
       - name: Install dependencies
         run: npm install --force
 
-      - name: Installer that needs no internet
-        run: ./scripts/release/package.ps1 -WebView2 offline
+      - name: Installer that updates use
+        run: ./scripts/release/package.ps1
 
       - name: Upgrade from 2.3.14
         env:
