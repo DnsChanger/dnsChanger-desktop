@@ -112,6 +112,14 @@ describe('bridge', () => {
 		expect(response.data).toEqual([server])
 	})
 
+	it('switches start with Windows and remembers the answer', async () => {
+		const { bridge, calls } = await setup({ set_start_with_windows: true })
+
+		expect(await bridge.ipc.toggleStartUP()).toBe(true)
+		expect(calls.at(-1)).toEqual(['set_start_with_windows', { enabled: true }])
+		expect(bridge.storePreload.get('settings').startUp).toBe(true)
+	})
+
 	it('follows the system theme', async () => {
 		const { bridge } = await setup()
 

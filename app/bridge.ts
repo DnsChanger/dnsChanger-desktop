@@ -131,9 +131,13 @@ export async function createBridge(invoke: Invoke, environment: Environment) {
 			return { success: true, data: settings }
 		},
 
-		// Phase 3 brings start with Windows; until then the switch stays where it is.
 		async toggleStartUP() {
-			return settings.startUp
+			const enabled = await invoke('set_start_with_windows', {
+				enabled: !settings.startUp,
+			})
+			settings = { ...settings, startUp: enabled }
+
+			return enabled
 		},
 
 		flushDns: () => attempt('flush_dns'),

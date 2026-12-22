@@ -20,7 +20,8 @@
 				"resizable": false,
 				"maximizable": false,
 				"decorations": false,
-				"center": true
+				"center": true,
+				"visible": false
 			}
 		],
 		"security": {

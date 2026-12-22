@@ -20,6 +20,11 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(state)
+        .setup(|app| {
+            open(app.handle());
+
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             commands::get_state,
             commands::fetch_dns_list,
@@ -37,6 +42,7 @@ fn main() {
             commands::set_interface_status,
             commands::switch_network_type,
             commands::save_settings,
+            commands::set_start_with_windows,
             commands::schedule_shutdown,
             commands::clear_shutdowns,
             commands::fetch_store,
@@ -50,6 +56,31 @@ fn main() {
         ])
         .run(tauri::generate_context!())
         .expect("the window could not be created");
+}
+
+/// Shows the window, or goes straight to the tray when Windows started the app.
+#[cfg(windows)]
+fn open(app: &tauri::AppHandle) {
+    use tauri::Manager;
+
+    let state = app.state::<state::AppState>();
+    let settings = state.load().map(|data| data.settings).unwrap_or_default();
+
+    // Keeps the entry pointing here after the app moves. A debug build must not register itself.
+    if settings.start_with_windows
+        && !cfg!(debug_assertions)
+        && let Err(error) = commands::register_startup(true)
+    {
+        state.report(error);
+    }
+
+    let hidden = settings.minimize_to_tray
+        && std::env::args().any(|argument| argument == "--startup")
+        && window::hide_to_tray(app).is_ok();
+
+    if !hidden {
+        window::show(app);
+    }
 }
 
 #[cfg(not(windows))]

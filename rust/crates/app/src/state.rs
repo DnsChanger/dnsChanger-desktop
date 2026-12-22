@@ -6,10 +6,23 @@ use dnsc_core::ports::AppDataRepository;
 use dnsc_core::service::DnsService;
 use dnsc_infrastructure::JsonAppDataRepository;
 use dnsc_infrastructure::log::FileLog;
-use dnsc_infrastructure::windows::WindowsDnsGateway;
+use dnsc_infrastructure::windows::pipe::{PIPE_NAME, SERVICE_SESSION};
+use dnsc_infrastructure::windows::{Routed, WindowsDnsGateway, WindowsNetwork};
+
+/// Windows as the app changes it: through the service when one is running.
+pub type System = Routed<WindowsDnsGateway, WindowsNetwork>;
+
+pub fn system() -> System {
+    Routed::new(
+        WindowsDnsGateway::new(),
+        WindowsNetwork,
+        PIPE_NAME,
+        Some(SERVICE_SESSION),
+    )
+}
 
 pub struct AppState {
-    service: DnsService<WindowsDnsGateway, JsonAppDataRepository>,
+    service: DnsService<System, JsonAppDataRepository>,
     repository: JsonAppDataRepository,
     /// Held across every load and save, so two commands cannot undo each other.
     writes: Mutex<()>,
@@ -19,10 +32,7 @@ pub struct AppState {
 impl AppState {
     pub fn new() -> Result<Self, StoreError> {
         Ok(Self {
-            service: DnsService::new(
-                WindowsDnsGateway::new(),
-                JsonAppDataRepository::for_current_user()?,
-            ),
+            service: DnsService::new(system(), JsonAppDataRepository::for_current_user()?),
             repository: JsonAppDataRepository::for_current_user()?,
             writes: Mutex::new(()),
             log: FileLog::for_current_user(),
@@ -47,7 +57,7 @@ impl AppState {
 
     pub fn with_service<T, E: std::fmt::Display>(
         &self,
-        action: impl FnOnce(&DnsService<WindowsDnsGateway, JsonAppDataRepository>) -> Result<T, E>,
+        action: impl FnOnce(&DnsService<System, JsonAppDataRepository>) -> Result<T, E>,
     ) -> Result<T, String> {
         let _guard = self.writes.lock().unwrap_or_else(|held| held.into_inner());
 

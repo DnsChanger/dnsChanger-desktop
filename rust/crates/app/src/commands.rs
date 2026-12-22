@@ -4,9 +4,11 @@ use dnsc_core::benchmark::{self, BenchStatus};
 use dnsc_core::error::ValidationError;
 use dnsc_core::model::Server;
 use dnsc_core::network::{NetworkTarget, switch_plan};
+use dnsc_core::ports::Network;
 use dnsc_core::servers;
 use dnsc_core::service::Status;
 use dnsc_infrastructure::probe::NetworkProbe;
+use dnsc_infrastructure::windows::Startup;
 use dnsc_infrastructure::{http, windows};
 use serde_json::{Value, json};
 use tauri::{AppHandle, State};
@@ -15,7 +17,7 @@ use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_opener::OpenerExt;
 
 use crate::dto::{InterfaceDto, NewServerDto, ServerDto, SettingsDto, default_server};
-use crate::state::AppState;
+use crate::state::{AppState, system};
 use crate::window;
 
 const STORE_SERVER: &str = "https://dnschanger-store.liara.run/";
@@ -191,7 +193,9 @@ pub fn interfaces(state: State<AppState>) -> Reply<Vec<InterfaceDto>> {
 
 #[tauri::command(async)]
 pub fn set_interface_status(state: State<AppState>, name: String, enable: bool) -> Reply<()> {
-    windows::set_interface_enabled(&name, enable).map_err(|error| state.report(error))
+    system()
+        .set_enabled(&name, enable)
+        .map_err(|error| state.report(error))
 }
 
 #[tauri::command(async)]
@@ -207,7 +211,9 @@ pub fn switch_network_type(state: State<AppState>, target: String) -> Reply<()> 
 
     for (name, enable) in plan {
         // A failed enable stops before anything gets disabled.
-        windows::set_interface_enabled(&name, enable).map_err(|error| state.report(error))?;
+        system()
+            .set_enabled(&name, enable)
+            .map_err(|error| state.report(error))?;
     }
 
     Ok(())
@@ -216,11 +222,33 @@ pub fn switch_network_type(state: State<AppState>, target: String) -> Reply<()> 
 #[tauri::command(async)]
 pub fn save_settings(state: State<AppState>, settings: SettingsDto) -> Reply<()> {
     state.edit(|data| {
-        // Start with Windows arrives in phase 3; until then it cannot be switched.
+        // Only set_start_with_windows changes this: it also has to register the app.
         let start_with_windows = data.settings.start_with_windows;
         data.settings = settings.into();
         data.settings.start_with_windows = start_with_windows;
     })
+}
+
+#[tauri::command(async)]
+pub fn set_start_with_windows(state: State<AppState>, enabled: bool) -> Reply<bool> {
+    register_startup(enabled).map_err(|error| state.report(error))?;
+    state.edit(|data| data.settings.start_with_windows = enabled)?;
+
+    Ok(enabled)
+}
+
+pub fn register_startup(enabled: bool) -> Result<(), String> {
+    let startup = Startup::for_current_user();
+
+    let result = if enabled {
+        let exe = std::env::current_exe().map_err(|error| error.to_string())?;
+
+        startup.enable(&exe)
+    } else {
+        startup.disable()
+    };
+
+    result.map_err(|error| error.to_string())
 }
 
 #[tauri::command(async)]
