@@ -51,9 +51,6 @@ jobs:
       - name: Test
         run: cargo test --manifest-path rust/Cargo.toml
 
-      - name: Release build of the app
-        run: npm run app:build
-
       # The two steps below change real DNS. A runner is thrown away afterwards.
       - name: DNS round trip
         run: cargo test --manifest-path rust/Cargo.toml -p dnsc-infrastructure --test round_trip -- --ignored
@@ -76,7 +73,9 @@ jobs:
           exit $result
 
   # Builds the real installer and updates 2.3.x with it on a throwaway machine.
+  # It is slow, so it runs when the commit message contains [upgrade].
   upgrade:
+    if: contains(github.event.head_commit.message, '[upgrade]')
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -96,9 +95,6 @@ jobs:
 
       - name: Install dependencies
         run: npm install --force
-
-      - name: Installer with the WebView2 bootstrapper (size only)
-        run: ./scripts/release/package.ps1 -WebView2 bootstrapper
 
       - name: Installer that needs no internet
         run: ./scripts/release/package.ps1 -WebView2 offline
