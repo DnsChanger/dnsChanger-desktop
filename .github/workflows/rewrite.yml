@@ -175,6 +175,15 @@ jobs:
           done
           "$GITHUB_WORKSPACE/scripts/release/test-linux-packages.sh" fedora:latest *.rpm
 
+      # 2.3.14 was only built for x86_64.
+      - name: Upgrade from 2.3.14
+        if: matrix.runner == 'ubuntu-22.04'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v2.3.14 --pattern '*linux*.deb' --pattern '*linux*.rpm' --dir "$RUNNER_TEMP/old"
+          ./scripts/release/test-linux-upgrade.sh "$RUNNER_TEMP/old" rust/target/release/package
+
       # There is no Arch image for ARM.
       - name: The AUR package builds, installs and removes
         if: matrix.runner == 'ubuntu-22.04'

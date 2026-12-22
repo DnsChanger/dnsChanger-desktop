@@ -56,6 +56,19 @@ The 6 MB installer downloads WebView2 if the computer does not have it.
 
 Measured on a clean GitHub Actions Windows Server runner, the median of 5 starts. Memory is the private working set of the app and every process it starts, WebView2 and the service included. Disk space does not include WebView2, which is part of Windows. The script is [scripts/perf/measure.ps1](scripts/perf/measure.ps1).
 
+### Linux (3.x, not released yet)
+
+Version 3 for Linux supports Ubuntu 22.04, Debian 12, Fedora 36, Arch and newer, on x86_64 and ARM64, with NetworkManager or systemd-resolved.
+
+- The deb and rpm packages install a small service, and removing the package puts your DNS back.
+- The AppImage installs the same service the first time you connect, and asks for your password once. Deleting the AppImage does not remove it; this does:
+
+  ```sh
+  sudo /usr/local/lib/dnschanger/dnsc-service uninstall
+  ```
+
+- GNOME has no tray without the AppIndicator extension, so closing the window quits the app there.
+
 ## ✨ Features
 
 - Connect to a DNS server in one click, or add your own

@@ -15,21 +15,50 @@ on:
         default: true
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-app
   cancel-in-progress: false
 
 jobs:
-  release:
+  version:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # Passed through the environment, so that what was typed is never run as script.
+      INPUT_VERSION: ${{ inputs.version }}
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - id: check
+        name: The version is new
+        run: |
+          version="$(node scripts/release/set-version.mjs "$INPUT_VERSION")"
+          if gh release list --limit 1000 --json tagName -q '.[].tagName' | grep -qxF "v$version"; then
+            echo "v$version is already released" >&2
+            exit 1
+          fi
+          if [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
+            echo "The tag v$version already exists" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: version
     runs-on: windows-latest
     timeout-minutes: 60
     env:
       GH_TOKEN: ${{ github.token }}
-      PRERELEASE: ${{ inputs.prerelease }}
-      # Passed through the environment, so that what was typed is never run as script.
-      INPUT_VERSION: ${{ inputs.version }}
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,14 +69,7 @@ jobs:
 
       - name: Set the version
         shell: pwsh
-        run: |
-          $version = node scripts/release/set-version.mjs $env:INPUT_VERSION
-          if ($LASTEXITCODE) { exit 1 }
-          if (gh release list --limit 1000 --json tagName -q '.[].tagName' | Where-Object { $_ -eq "v$version" }) {
-            throw "v$version is already released"
-          }
-          if (git ls-remote --tags origin "refs/tags/v$version") { throw "The tag v$version already exists" }
-          "VERSION=$version" >> $env:GITHUB_ENV
+        run: node scripts/release/set-version.mjs $env:VERSION
 
       - name: Install dependencies
         run: npm install --force
@@ -66,27 +88,101 @@ jobs:
         shell: pwsh
         run: ./scripts/release/test-upgrade.ps1 -Installer "$PWD\rust\target\release\package\DNS-Changer-win-x64-$env:VERSION.exe"
 
-      # The latest release is where every Mac and Linux install looks for updates,
-      # so a full release has to carry their files over.
-      - name: Keep the Mac and Linux files
-        if: ${{ !inputs.prerelease }}
+      - name: Keep only what is published
         shell: pwsh
+        run: Remove-Item rust/target/release/package/webview.conf.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-windows
+          path: rust/target/release/package/*
+          if-no-files-found: error
+
+  linux:
+    needs: version
+    strategy:
+      matrix:
+        runner: [ubuntu-22.04, ubuntu-22.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: System libraries
         run: |
-          $latest = gh release view --json tagName -q .tagName
-          if ($LASTEXITCODE) { throw 'Could not find the latest release' }
-          $keep = "$env:RUNNER_TEMP\keep"
-          gh release download $latest --dir $keep --pattern '*mac*' --pattern '*linux*'
-          if ($LASTEXITCODE) { throw "Could not download the files of $latest" }
-          foreach ($file in 'latest-mac.yml', 'latest-linux.yml') {
-            if (-not (Test-Path "$keep\$file")) { throw "$latest has no $file" }
-          }
-          Copy-Item "$keep\*" rust/target/release/package
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf rpm xvfb
+
+      - name: Set the version
+        run: node scripts/release/set-version.mjs "$VERSION"
+
+      - name: Install dependencies
+        run: npm install --force
+
+      - name: Rust tests
+        run: cargo test --manifest-path rust/Cargo.toml
+
+      - name: Packages
+        run: ./scripts/release/package.sh
+
+      - name: Install and remove in containers
+        run: |
+          cd rust/target/release/package
+          for image in ubuntu:22.04 ubuntu:24.04; do
+            "$GITHUB_WORKSPACE/scripts/release/test-linux-packages.sh" $image *.deb
+          done
+          "$GITHUB_WORKSPACE/scripts/release/test-linux-packages.sh" fedora:latest *.rpm
+
+      # 2.3.14 was only built for x86_64.
+      - name: Upgrade from 2.3.14
+        if: matrix.runner == 'ubuntu-22.04'
+        run: |
+          gh release download v2.3.14 --pattern '*linux*.deb' --pattern '*linux*.rpm' --dir "$RUNNER_TEMP/old"
+          ./scripts/release/test-linux-upgrade.sh "$RUNNER_TEMP/old" rust/target/release/package
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.runner }}
+          path: rust/target/release/package/*
+          if-no-files-found: error
+
+  publish:
+    needs: [version, windows, linux]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PRERELEASE: ${{ inputs.prerelease }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: package
+          pattern: package-*
+          merge-multiple: true
+
+      # The latest release is where every Mac install looks for updates, so a full
+      # release has to carry its files over.
+      - name: Keep the Mac files
+        if: ${{ !inputs.prerelease }}
+        run: |
+          latest="$(gh release view --json tagName -q .tagName)"
+          gh release download "$latest" --dir package --pattern '*mac*'
+          test -f package/latest-mac.yml
 
       - name: Publish
-        shell: pwsh
         run: |
-          Remove-Item rust/target/release/package/webview.conf.json
-          $files = (Get-ChildItem rust/target/release/package -File).FullName
-          $kind = if ($env:PRERELEASE -eq 'true') { '--prerelease' } else { '--latest' }
-          gh release create "v$env:VERSION" @files --target $env:GITHUB_SHA --title $env:VERSION --generate-notes $kind
-          if ($LASTEXITCODE) { exit 1 }
+          kind=--latest
+          if [ "$PRERELEASE" = true ]; then kind=--prerelease; fi
+          gh release create "v$VERSION" package/* --target "$GITHUB_SHA" --title "$VERSION" --generate-notes $kind
