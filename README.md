@@ -49,6 +49,13 @@ Version 2 was built on Electron, which ships a whole browser with the app. Versi
 
 The 6 MB installer downloads WebView2 if the computer does not have it.
 
+| Installed, on Windows | 2.3.14 (Electron) | 3.0.0 (Rust) |
+|-----------------------|-------------------|--------------|
+| Disk space | 463 MB | 14 MB |
+| Memory, 30 seconds after start | 132 MB | 79 MB |
+
+Measured on a clean GitHub Actions Windows Server runner, the median of 5 starts. Memory is the private working set of the app and every process it starts, WebView2 and the service included. Disk space does not include WebView2, which is part of Windows. The script is [scripts/perf/measure.ps1](scripts/perf/measure.ps1).
+
 ## ✨ Features
 
 - Connect to a DNS server in one click, or add your own
