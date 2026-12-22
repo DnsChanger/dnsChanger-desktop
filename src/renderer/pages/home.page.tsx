@@ -67,8 +67,8 @@ export function HomePage() {
 				setNetwork,
 			}}
 		>
-			<div className="overflow-hidden">
-				<div className="flex items-start h-full px-8 pt-5">
+			<div className="h-full overflow-hidden">
+				<div className="flex h-full items-start px-8 pt-5">
 					{/* Connect Button */}
 					<div className="flex justify-center pt-12 w-45 max-w-45">
 						<ConnectButtonComponent />

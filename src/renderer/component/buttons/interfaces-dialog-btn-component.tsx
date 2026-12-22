@@ -1,10 +1,12 @@
 import { useState } from 'react'
-import { MdLan } from 'react-icons/md'
+import { TbSitemap } from 'react-icons/tb'
+
+import { useI18nContext } from '../../../i18n/i18n-react'
 import { NetworkOptionsModalComponent } from '../modals/network-options.component'
-import Tooltip from '../tooltip/toolTip'
-import { Button } from '../button/button'
+import { HomeToolButton } from './home-tool-btn.component'
 
 export function InterfacesDialogButtonComponent() {
+	const { LL } = useI18nContext()
 	const [isOpenModal, setIsOpenModal] = useState<boolean>(false)
 
 	function toggleOpenModal() {
@@ -13,19 +15,14 @@ export function InterfacesDialogButtonComponent() {
 
 	return (
 		<div>
-			<Tooltip content="Network Switcher (LAN / Wi-Fi)" position="left">
-				<Button
-					size={'sm'}
-					onClick={toggleOpenModal}
-					className="bg-base-200 hover:bg-base-200/80 rounded-xl"
-				>
-					<MdLan className="text-base-content/80" size={15} />
-				</Button>
-				<NetworkOptionsModalComponent
-					isOpen={isOpenModal}
-					setIsOpen={setIsOpenModal}
-				/>
-			</Tooltip>
+			<HomeToolButton label={LL.home.switchNetwork()} onClick={toggleOpenModal}>
+				<TbSitemap size={17} />
+			</HomeToolButton>
+
+			<NetworkOptionsModalComponent
+				isOpen={isOpenModal}
+				setIsOpen={setIsOpenModal}
+			/>
 		</div>
 	)
 }

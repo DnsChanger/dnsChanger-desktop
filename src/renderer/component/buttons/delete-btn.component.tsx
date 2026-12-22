@@ -1,12 +1,14 @@
 import { useContext, useState } from 'react'
-import { AiOutlineDelete } from 'react-icons/ai'
+import { TbTrash } from 'react-icons/tb'
+
+import { useI18nContext } from '../../../i18n/i18n-react'
 import { serversContext } from '../../context/servers.context'
 import type { ServersContext } from '../../interfaces/servers-context.interface'
 import { appNotif } from '../../notifications/appNotif'
 import { ConfirmationModal } from '../modals/confirmation-modal'
-import { Button } from '../button/button'
 
 export function DeleteButtonComponent() {
+	const { LL } = useI18nContext()
 	const [open, setOpen] = useState(false)
 	const serversStateContext = useContext<ServersContext>(serversContext)
 	const server = serversStateContext.selected
@@ -29,20 +31,29 @@ export function DeleteButtonComponent() {
 			serversStateContext.setSelected(serversStateContext.currentActive)
 		}
 	}
+
 	if (!server) return null
+
 	return (
 		<>
-			<Button size={'sm'} className={'btn-ghost rounded-xl'} onClick={handleOpen}>
-				<AiOutlineDelete
-					className={'dark:text-gray-600 text-gray-800'}
-					size={12}
-				/>
-			</Button>
+			<button
+				type="button"
+				data-action="delete"
+				aria-label={LL.home.deleteServer()}
+				title={LL.home.deleteServer()}
+				className="icon-btn hover:text-error!"
+				onClick={handleOpen}
+			>
+				<TbTrash size={16} />
+			</button>
 			<ConfirmationModal
 				isOpen={open}
 				onClose={handleOpen}
 				onConfirm={handleDelete}
-			></ConfirmationModal>
+				title={LL.modals.deleteTitle({ name: server.name })}
+				message={LL.modals.deleteMessage()}
+				confirmText={LL.common.remove()}
+			/>
 		</>
 	)
 }

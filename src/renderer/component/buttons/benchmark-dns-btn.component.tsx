@@ -1,34 +1,27 @@
 import { useState } from 'react'
-import { MdSpeed } from 'react-icons/md'
+import { TbGauge } from 'react-icons/tb'
 
+import { useI18nContext } from '../../../i18n/i18n-react'
 import type { Server } from '../../../shared/interfaces/server.interface'
 import { DnsBenchmarkModalComponent } from '../modals/dns-benchmark.component'
-import Tooltip from '../tooltip/toolTip'
-import { Button } from '../button/button'
-import { cn } from '../../utils/cn'
+import { HomeToolButton } from './home-tool-btn.component'
 
 interface Props {
 	servers: Server[]
-	className?: string
 }
 
-export function BenchmarkDnsButtonComponent({ servers, className }: Props) {
+export function BenchmarkDnsButtonComponent({ servers }: Props) {
+	const { LL } = useI18nContext()
 	const [isOpenModal, setIsOpenModal] = useState<boolean>(false)
 
 	return (
 		<div>
-			<Tooltip content="Find Best DNS Server" position="left">
-				<Button
-					size="sm"
-					onClick={() => setIsOpenModal(true)}
-					className={cn(
-						'bg-base-200 hover:bg-base-300 rounded-xl transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer',
-						className
-					)}
-				>
-					<MdSpeed className="text-base-content/80" size={15} />
-				</Button>
-			</Tooltip>
+			<HomeToolButton
+				label={LL.home.findBest()}
+				onClick={() => setIsOpenModal(true)}
+			>
+				<TbGauge size={17} />
+			</HomeToolButton>
 
 			<DnsBenchmarkModalComponent
 				isOpen={isOpenModal}

@@ -1,6 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
-import { FiCopy } from 'react-icons/fi'
-import { TfiReload } from 'react-icons/tfi'
+import { TbCopy, TbRefresh } from 'react-icons/tb'
 
 const icon = '/icons/icon.png'
 
@@ -17,33 +16,26 @@ interface Prop {
 }
 
 function ServerCardWrapper({ children }: { children: React.ReactNode }) {
-	return (
-		<div className="w-full overflow-hidden shadow-lg h-52 rounded-2xl bg-base-200">
-			{children}
-		</div>
-	)
+	return <div className="card-surface h-52 w-full overflow-hidden">{children}</div>
 }
 
-function InfoTile({
-	title,
-	children,
-	action,
-}: {
+interface InfoTileProps {
 	title: string
 	children: React.ReactNode
 	action?: React.ReactNode
-}) {
-	return (
-		<div className="p-3 transition-colors rounded-xl bg-base-300/40">
-			<div className="flex items-center justify-between mb-2">
-				<span className="text-xs tracking-wide uppercase text-base-content/50">
-					{title}
-				</span>
+}
 
+function InfoTile({ title, children, action }: InfoTileProps) {
+	return (
+		<div className="min-w-0 rounded-field bg-base-200 px-3 pt-1.5 pb-2.5">
+			<div className="flex h-7 items-center justify-between text-xs text-muted">
+				{title}
 				{action}
 			</div>
 
-			<div>{children}</div>
+			<div className="flex h-5 items-center gap-1.5 text-[13px] font-medium">
+				{children}
+			</div>
 		</div>
 	)
 }
@@ -88,26 +80,25 @@ export function ServerInfoCardComponent({ loadingCurrentActive }: Prop) {
 	if (!servers.selected) {
 		return (
 			<ServerCardWrapper>
-				<div className="flex flex-col items-center justify-center h-full gap-4">
+				<div className="flex h-full flex-col items-center justify-center gap-4">
 					<div className="flex items-center gap-3">
-						<img src={icon} alt="" className="w-14 h-14 avatar" />
+						<img src={icon} alt="" className="h-14 w-14" />
 
 						<div>
-							<h2 className="font-[balooTamma] text-2xl text-primary">
+							<h2 className="text-lg font-semibold">
 								{LL.pages.home.homeTitle()}
 							</h2>
 
-							<p className="text-xs text-base-content/60">
+							<p className="text-xs text-muted">
 								{LL.version()} {import.meta.env.PACKAGE_VERSION}
 							</p>
 						</div>
 					</div>
 
 					{loadingCurrentActive && (
-						<div className="flex items-center gap-2 text-base-content/60">
-							<span className="loading loading-ring loading-sm"></span>
-
-							<span className="text-sm">Fetching current active...</span>
+						<div className="flex items-center gap-2 text-xs text-muted">
+							<span className="loading loading-spinner loading-xs" />
+							{LL.home.findingActive()}
 						</div>
 					)}
 				</div>
@@ -116,26 +107,20 @@ export function ServerInfoCardComponent({ loadingCurrentActive }: Prop) {
 	}
 
 	const isConnected = servers.currentActive?.key === servers.selected.key
-
-	const serverName = servers.selected.name || 'Unknown'
-
-	const name = serverName.length > 18 ? `${serverName.slice(0, 18)}...` : serverName
-
-	const network =
-		servers.network && servers.network.length > 18
-			? `${servers.network.slice(0, 18)}...`
-			: servers.network
+	const isWindows = window.os.os === 'win32'
+	const network = servers.network === 'Auto' ? LL.common.auto() : servers.network
+	const addresses = servers.selected.servers?.join(', ') || ''
 
 	return (
 		<ServerCardWrapper>
-			<div className="flex flex-col h-full p-4">
-				{/* Header */}
-				<div className="flex items-center justify-between">
-					<div className="flex items-center gap-3">
-						<div className="p-2 rounded-xl bg-base-300">
+			<div className="flex h-full flex-col p-4">
+				<div className="flex items-center justify-between gap-3">
+					<div className="flex min-w-0 items-center gap-3">
+						<div className="shrink-0 rounded-field bg-base-200 p-2">
 							<img
 								src={`./servers-icon/${servers.selected.avatar}`}
-								className="w-8 h-8 rounded-full"
+								alt=""
+								className="h-8 w-8 rounded-full"
 								onError={({ currentTarget }) => {
 									currentTarget.onerror = null
 									currentTarget.src = './servers-icon/def.png'
@@ -143,93 +128,93 @@ export function ServerInfoCardComponent({ loadingCurrentActive }: Prop) {
 							/>
 						</div>
 
-						<div>
-							<div className="flex gap-0.5">
-								<p className="font-semibold text-base-content">{name}</p>
-							</div>
-
-							<p className="text-xs text-base-content/50">
-								Public DNS Server
+						<div className="min-w-0">
+							<p className="truncate text-base font-semibold">
+								{servers.selected.name || LL.home.unknownName()}
 							</p>
+
+							<p className="text-xs text-muted">{LL.home.publicServer()}</p>
 						</div>
 					</div>
 
 					<div
 						className={cn(
-							'flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium',
-							isConnected
-								? 'bg-success/15 text-success'
-								: 'bg-error/15 text-error'
+							'flex shrink-0 items-center gap-2 text-xs font-medium',
+							isConnected ? 'text-success' : 'text-muted'
 						)}
 					>
-						<div
-							className={cn(
-								'h-2 w-2 rounded-full',
-								isConnected ? 'bg-success' : 'bg-error'
-							)}
-						/>
-
-						{isConnected ? 'Connected' : 'Disconnected'}
+						<span className="h-2 w-2 rounded-full bg-current" />
+						{isConnected ? LL.common.connected() : LL.common.disconnected()}
 					</div>
 				</div>
-				{/* Stats */}
-				<div className="grid grid-cols-3 gap-3 mt-4">
-					<InfoTile title={window.os.os === 'win32' ? 'Network' : 'Status'}>
-						<div className="text-sm font-medium truncate text-base-content">
-							{window.os.os === 'win32' ? network : 'Ready'}
-						</div>
+
+				<div className="mt-3 grid grid-cols-[1fr_1fr_1.45fr] gap-2">
+					<InfoTile title={isWindows ? LL.home.network() : LL.home.status()}>
+						<span className="truncate" title={servers.network}>
+							{isWindows ? network : LL.home.ready()}
+						</span>
 					</InfoTile>
 
 					<InfoTile
-						title="Ping"
+						title={LL.home.ping()}
 						action={
 							<button
+								type="button"
+								aria-label={LL.common.refresh()}
+								title={LL.common.refresh()}
 								onClick={refreshPing}
-								className="p-1 transition-colors rounded cursor-pointer hover:bg-base-300/60"
+								className="icon-btn -me-1.5"
 							>
-								<TfiReload size={12} />
+								<TbRefresh size={14} />
 							</button>
 						}
 					>
-						<div className="flex items-center gap-2 truncate">
-							{ping && getPingIcon(ping)}
-
-							<span className="text-sm font-medium">
-								{ping ? `${ping || -1} ms` : 'Testing...'}
+						{ping ? (
+							<>
+								{getPingIcon(ping)}
+								<span dir="ltr">
+									{ping === -1
+										? LL.common.notAvailable()
+										: `${ping} ms`}
+								</span>
+							</>
+						) : (
+							<span className="truncate text-muted">
+								{LL.home.testing()}
 							</span>
-						</div>
+						)}
 					</InfoTile>
 
 					<InfoTile
 						title="DNS"
 						action={
 							copied ? (
-								<span className="text-xs text-success">Copied</span>
+								<span className="text-success">{LL.common.copied()}</span>
 							) : (
 								<button
+									type="button"
+									aria-label={LL.home.copyAddresses()}
+									title={LL.home.copyAddresses()}
 									onClick={() => {
-										navigator.clipboard.writeText(
-											servers.selected?.servers?.join(', ') || ''
-										)
-
+										navigator.clipboard.writeText(addresses)
 										setCopied(true)
 									}}
-									className="p-1 transition-colors rounded cursor-pointer hover:bg-base-300/60"
+									className="icon-btn -me-1.5"
 								>
-									<FiCopy size={13} />
+									<TbCopy size={14} />
 								</button>
 							)
 						}
 					>
-						<div className="text-sm font-medium truncate">
+						<span dir="ltr" className="truncate" title={addresses}>
 							{servers.selected.servers[0]}
-						</div>
+						</span>
 					</InfoTile>
 				</div>
 
-				<div className="flex items-center justify-between pt-3 mt-auto text-xs text-base-content/40">
-					<span>{servers.selected.type ?? 'DNS Server'}</span>
-					<div className="flex items-center gap-1">
+				<div className="mt-auto flex items-center justify-between text-xs text-muted">
+					<span>{servers.selected.type}</span>
+					<div className="-me-1.5 flex items-center gap-1">
 						<DeleteButtonComponent />
 						<ToggleButtonComponent />
 					</div>

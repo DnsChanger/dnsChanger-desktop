@@ -1,11 +1,13 @@
 import { useContext, useState } from 'react'
-import { MdOutlineAddModerator } from 'react-icons/md'
+import { TbShieldPlus } from 'react-icons/tb'
+
+import { useI18nContext } from '../../../i18n/i18n-react'
 import { serversContext } from '../../context/servers.context'
 import { AddDnsModalComponent } from '../modals/add-dns.component'
-import Tooltip from '../tooltip/toolTip'
-import { Button } from '../button/button'
+import { HomeToolButton } from './home-tool-btn.component'
 
 export function AddCustomDnsButton() {
+	const { LL } = useI18nContext()
 	const [isOpenModal, setIsOpenModal] = useState<boolean>(false)
 	const serversStateContext = useContext(serversContext)
 
@@ -15,23 +17,18 @@ export function AddCustomDnsButton() {
 
 	return (
 		<div>
-			<Tooltip content="Add Custom DNS" position="left">
-				<Button
-					size={'sm'}
-					onClick={toggleOpenModal}
-					className={'bg-base-200 hover:bg-base-200/80 rounded-xl'}
-				>
-					<MdOutlineAddModerator className="text-base-content/80" size={14} />
-				</Button>
-				<AddDnsModalComponent
-					isOpen={isOpenModal}
-					setIsOpen={setIsOpenModal}
-					cb={(va) => {
-						serversStateContext.servers.push(va)
-						serversStateContext.setServers([...serversStateContext.servers])
-					}}
-				/>
-			</Tooltip>
+			<HomeToolButton label={LL.home.addServer()} onClick={toggleOpenModal}>
+				<TbShieldPlus size={17} />
+			</HomeToolButton>
+
+			<AddDnsModalComponent
+				isOpen={isOpenModal}
+				setIsOpen={setIsOpenModal}
+				cb={(va) => {
+					serversStateContext.servers.push(va)
+					serversStateContext.setServers([...serversStateContext.servers])
+				}}
+			/>
 		</div>
 	)
 }

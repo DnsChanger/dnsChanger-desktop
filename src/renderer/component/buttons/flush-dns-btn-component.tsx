@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { FaBroom } from 'react-icons/fa'
+
+import { useI18nContext } from '../../../i18n/i18n-react'
 import { appNotif } from '../../notifications/appNotif'
-import Tooltip from '../tooltip/toolTip'
-import { Button } from '../button/button'
+import { HomeToolButton } from './home-tool-btn.component'
 
 export function FlushDNS_BtnComponent() {
+	const { LL } = useI18nContext()
 	const [loading, setLoading] = useState<boolean>(false)
 
 	async function handleClick() {
@@ -13,27 +15,19 @@ export function FlushDNS_BtnComponent() {
 		const result = await window.ipc.flushDns()
 		setLoading(false)
 		if (result.success) {
-			appNotif('Success', `DNS Flushed Successfully`, 'SUCCESS')
+			appNotif('Success', LL.dialogs.flush_successful(), 'SUCCESS')
 		} else {
-			appNotif('Failed', `Failed to Flush DNS`, 'ERROR')
+			appNotif('Failed', LL.dialogs.flush_failure(), 'ERROR')
 		}
 	}
 
 	return (
-		<div>
-			<Tooltip content="Flush DNS" position="left">
-				<Button
-					size={'sm'}
-					onClick={handleClick}
-					disabled={loading}
-					className={'bg-base-200 hover:bg-base-200/80 rounded-xl'}
-				>
-					<FaBroom
-						className={`text-base-content/80 ${loading ? 'animate-pulse' : ''}`}
-						size={14}
-					/>
-				</Button>
-			</Tooltip>
-		</div>
+		<HomeToolButton
+			label={LL.home.flushDns()}
+			onClick={handleClick}
+			disabled={loading}
+		>
+			<FaBroom className={loading ? 'animate-pulse' : ''} size={14} />
+		</HomeToolButton>
 	)
 }

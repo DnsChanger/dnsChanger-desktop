@@ -1,12 +1,15 @@
 import axios from 'axios'
 import { useEffect, useState } from 'react'
+import { useI18nContext } from '../../../i18n/i18n-react'
 import { UrlsConstant } from '../../../shared/constants/urls.constant'
 import { Advertisement } from '../../../shared/interfaces/advertisement.interface'
 
 export function AdvertisementCardComponent() {
+	const { LL } = useI18nContext()
 	const [ad, setAd] = useState<Advertisement | null>(null)
 	const [loading, setLoading] = useState<boolean>(true)
 	const [error, setError] = useState<boolean>(false)
+
 	useEffect(() => {
 		async function fetchAd() {
 			try {
@@ -42,56 +45,43 @@ export function AdvertisementCardComponent() {
 
 	if (loading) {
 		return (
-			<div
-				className={
-					'p-2 bg-base-200 rounded-2xl h-17.5  flex items-center justify-center'
-				}
-			>
-				<div className="flex flex-row items-center gap-2">
-					<span className="loading loading-ring loading-xs"></span>
-					<span className="text-xs text-gray-500 dark:text-gray-400">
-						Loading advertisement...
-					</span>
-				</div>
+			<div className="card-surface flex h-17.5 items-center justify-center text-xs text-muted">
+				{LL.home.loadingAd()}
 			</div>
 		)
 	}
+
 	if (error || !ad) {
 		return (
-			<div
-				className={
-					'p-2 dark:bg-[#262626] bg-base-200 rounded-2xl shadow-sm h-[70px] max-h-[70px] flex items-center justify-center overflow-hidden cursor-pointer'
-				}
+			<button
+				type="button"
+				className="card-surface h-17.5 w-full text-xs font-medium text-muted transition-colors hover:text-base-content"
 				onClick={handleAdClick}
 			>
-				<div className="text-sm font-medium text-gray-400 dark:text-gray-500">
-					Ad
-				</div>
-			</div>
+				{LL.home.ad()}
+			</button>
 		)
 	}
+
 	return (
-		<div
-			className={
-				'p-1 bg-base-200 rounded-2xl shadow-sm h-17.5  cursor-pointer relative'
-			}
+		<button
+			type="button"
+			className="card-surface relative h-17.5 w-full overflow-hidden"
 			onClick={handleAdClick}
 		>
-			<div className="flex items-center h-full">
-				<img
-					src={ad.banner}
-					alt={ad.name}
-					className="object-cover w-full h-full rounded-xl"
-					onError={({ currentTarget }) => {
-						currentTarget.onerror = null
-						currentTarget.style.display = 'none'
-						setError(true)
-					}}
-				/>
-			</div>
-			<div className="absolute top-0 right-0 bg-base-200 text-base text-[10px] px-1.5 py-0.5 rounded-bl-lg rounded-tr-lg font-medium">
-				Ad
-			</div>
-		</div>
+			<img
+				src={ad.banner}
+				alt={ad.name}
+				className="h-full w-full object-cover"
+				onError={({ currentTarget }) => {
+					currentTarget.onerror = null
+					currentTarget.style.display = 'none'
+					setError(true)
+				}}
+			/>
+			<span className="absolute end-0 top-0 rounded-es-selector bg-base-100 px-2 py-0.5 text-[11px] font-medium text-muted">
+				{LL.home.ad()}
+			</span>
+		</button>
 	)
 }

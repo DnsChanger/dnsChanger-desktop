@@ -1,9 +1,12 @@
 import { useContext } from 'react'
+import { useI18nContext } from '../../../../i18n/i18n-react'
+import type { TranslationFunctions } from '../../../../i18n/i18n-types'
 import type { ServerStore } from '../../../../shared/interfaces/server.interface'
 import { serversContext } from '../../../context/servers.context'
 import type { ServersContext } from '../../../interfaces/servers-context.interface'
 
 export function ServersListSelectComponent() {
+	const { LL } = useI18nContext()
 	const serversStateContext = useContext(serversContext)
 	const selectedDef =
 		serversStateContext.selected?.key === 'unknown' || !serversStateContext.selected
@@ -11,22 +14,22 @@ export function ServersListSelectComponent() {
 		const server = serversStateContext.servers.find((ser) => ser.key === key)
 		serversStateContext.setSelected(server)
 	}
+
 	return (
 		<select
-			className={
-				'select w-full  bg-base-200  outline-primary/30 border-none rounded-2xl cursor-pointer'
-			}
+			aria-label={LL.home.pickServer()}
+			className="select w-full cursor-pointer border-line bg-base-100 font-medium"
 			onChange={(data) => onChange(data.target.value)}
 		>
 			<option value={'default'} selected={selectedDef} disabled={true}>
-				Pick your favorite Server
+				{LL.home.pickServer()}
 			</option>
-			{servers(serversStateContext)}
+			{servers(serversStateContext, LL)}
 		</select>
 	)
 }
 
-function servers(serversStateContext: ServersContext): any {
+function servers(serversStateContext: ServersContext, LL: TranslationFunctions): any {
 	const pinsServers = serversStateContext.servers.filter((ser) => ser.isPin)
 
 	const renderServer = (server: ServerStore) => {
@@ -55,9 +58,9 @@ function servers(serversStateContext: ServersContext): any {
 				key=""
 				value=""
 				disabled={true}
-				className="text-center bg-gray-300 text-gray-600 dark:bg-[#262626] dark:text-gray-500 mt-5"
+				className="bg-base-200 text-center text-muted"
 			>
-				Pinned
+				{LL.home.pinned()}
 			</option>
 		)
 	}
@@ -69,9 +72,9 @@ function servers(serversStateContext: ServersContext): any {
 			key=""
 			value=""
 			disabled={true}
-			className="text-center bg-gray-300 text-gray-600 dark:bg-[#262626] dark:text-gray-500"
+			className="bg-base-200 text-center text-muted"
 		>
-			All
+			{LL.home.all()}
 		</option>
 	)
 

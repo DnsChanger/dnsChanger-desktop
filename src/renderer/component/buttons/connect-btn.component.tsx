@@ -1,13 +1,14 @@
 import { useContext, useMemo, useState } from 'react'
 import ReactGA from 'react-ga4'
-import { AiOutlineLoading } from 'react-icons/ai'
-import { CiPower } from 'react-icons/ci'
+import { TbLoader2, TbPower } from 'react-icons/tb'
 
+import { useI18nContext } from '../../../i18n/i18n-react'
 import { cn } from '../../utils/cn'
 import { serversContext } from '../../context/servers.context'
 import { appNotif } from '../../notifications/appNotif'
 
 export function ConnectButtonComponent() {
+	const { LL } = useI18nContext()
 	const servers = useContext(serversContext)
 
 	const [loading, setLoading] = useState(false)
@@ -21,11 +22,11 @@ export function ConnectButtonComponent() {
 
 	const statusText = loading
 		? isConnected
-			? 'Disconnecting...'
-			: 'Connecting...'
+			? LL.disconnecting()
+			: LL.connecting()
 		: isConnected
-			? 'Connected'
-			: 'Disconnected'
+			? LL.common.connected()
+			: LL.common.disconnected()
 
 	async function handleClick() {
 		if (loading) return
@@ -78,32 +79,26 @@ export function ConnectButtonComponent() {
 				onClick={handleClick}
 				disabled={loading}
 				aria-label={statusText}
-				className={cn(
-					'flex h-32 cursor-pointer w-32 items-center justify-center rounded-full  outline-8 -outline-offset-2 transition-all duration-300 active:scale-95 disabled:pointer-events-none disabled:cursor-not-allowed',
-					loading &&
-						'cursor-wait bg-base-100 text-base-content outline-base-300/40',
-					!loading &&
-						isConnected &&
-						'bg-success/80 text-success-content outline-success/20 hover:bg-success/90 shadow-lg shadow-success/20',
-					!loading &&
-						!isConnected &&
-						'bg-base-100 text-base-content outline-base-300/40 hover:bg-base-200 shadow-lg shadow-base-300/20'
-				)}
+				data-on={isConnected && !loading}
+				className="power flex h-32 w-32 items-center justify-center rounded-full transition-colors duration-200 active:scale-97 disabled:pointer-events-none"
 			>
 				{loading ? (
-					<AiOutlineLoading size={60} className="animate-spin" />
-				) : (
-					<CiPower
-						size={60}
-						className={cn(
-							'transition-transform duration-300',
-							!isConnected && 'rotate-180'
-						)}
+					<TbLoader2
+						size={56}
+						strokeWidth={1.5}
+						className="animate-spin-slow"
 					/>
+				) : (
+					<TbPower size={56} strokeWidth={1.5} />
 				)}
 			</button>
 
-			<p className="mt-5 w-42 min-w-42 truncate  font-[balooTamma] text-2xl text-base-content/70">
+			<p
+				className={cn(
+					'mt-6 w-42 min-w-42 truncate text-lg font-semibold',
+					isConnected && !loading ? 'text-success' : 'text-muted'
+				)}
+			>
 				{statusText}
 			</p>
 		</div>
