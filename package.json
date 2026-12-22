@@ -29,8 +29,8 @@
     "app:web:build": "vite build -c vite.app.config.ts",
     "app:dev": "cd rust/crates/app && tauri dev",
     "app:build": "cd rust/crates/app && tauri build",
-    "app:test": "vitest run -c vite.app.config.ts app",
-    "app:format": "biome format --write app vite.app.config.ts"
+    "app:test": "vitest run -c vitest.app.config.ts",
+    "app:format": "biome format --write app vite.app.config.ts vitest.app.config.ts"
   },
   "keywords": [],
   "author": {

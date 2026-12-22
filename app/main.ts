@@ -3,6 +3,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 import axios from 'axios'
 
 import { createBridge } from './bridge'
+import { install } from './install'
 
 async function start() {
 	const dark = window.matchMedia('(prefers-color-scheme: dark)')
@@ -13,12 +14,7 @@ async function start() {
 		prefersDark: () => dark.matches,
 	})
 
-	Object.assign(window, {
-		ipc: bridge.ipc,
-		os: bridge.os,
-		storePreload: bridge.storePreload,
-		ui: bridge.ui,
-	})
+	install(window as unknown as Record<string, unknown>, bridge)
 
 	axios.interceptors.request.use((config) => {
 		if (bridge.isStoreRequest(config.url)) config.adapter = bridge.storeAdapter

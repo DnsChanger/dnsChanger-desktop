@@ -2,11 +2,23 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+import { renameIpc } from './app/rename-ipc'
 import pkg from './package.json'
 
 /** The screens for the Tauri app. vite.config.ts stays the Electron build. */
 export default defineConfig({
-	plugins: [react(), tailwindcss()],
+	plugins: [
+		{
+			name: 'rename-window-ipc',
+			enforce: 'pre',
+			transform: (code, id) =>
+				id.includes('/src/renderer/')
+					? { code: renameIpc(code), map: null }
+					: null,
+		},
+		react(),
+		tailwindcss(),
+	],
 	clearScreen: false,
 	server: { port: 1420, strictPort: true },
 	build: {
