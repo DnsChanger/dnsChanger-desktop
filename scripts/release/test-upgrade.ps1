@@ -120,6 +120,11 @@ $seed.PSObject.Properties.Remove('defaultServer')
 New-Item -ItemType Directory -Force (Split-Path $oldData) | Out-Null
 [IO.File]::WriteAllText($oldData, ($seed | ConvertTo-Json -Depth 6))
 $before = (Get-FileHash $oldData).Hash
+# A fresh machine may not have the key yet.
+if (-not (Test-Path $run)) {
+	New-Item $run -Force | Out-Null
+}
+
 foreach ($entry in 'com.dnschanger.desktop', 'dnschanger') {
 	New-ItemProperty $run -Name $entry -Value "`"$folder\DNS Changer.exe`"" -Force | Out-Null
 }
