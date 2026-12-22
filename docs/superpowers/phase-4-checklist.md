@@ -11,6 +11,15 @@
 
 Sizes: 5.5 MB with the WebView2 bootstrapper, 288.9 MB with WebView2 bundled (2.3.14: 117 MB).
 
+## Verified on CI with the installer updates use (run 51026301442)
+
+- [x] A version that cannot start: 2.3.14 stays, is reopened, and its auto update stays off
+- [x] Upgrade: 3.0.0 starts before 2.3.14 is removed; data, shortcut, service and start entry correct
+- [x] A 2.3.14 MSI install is removed
+- [x] Requests go through the Windows proxy
+
+Upgraded installs live in `Program Files\DNS Changer 3`.
+
 ## Not verified
 
 - [ ] The update started from the 2.3.x window itself (download and UAC prompt)
