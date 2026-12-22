@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
+
+import { useI18nContext } from '../../../i18n/i18n-react'
 import { Button } from '../button/button'
-import { FiTrash2 } from 'react-icons/fi'
-import { TfiAlert } from 'react-icons/tfi'
-import { HiOutlineInformationCircle } from 'react-icons/hi'
 import Modal from './modal'
 
 interface ConfirmationModalProps {
@@ -10,65 +9,40 @@ interface ConfirmationModalProps {
 	onClose: () => void
 	onConfirm: () => void
 	title?: string
-	message?: string | ReactNode
+	message?: ReactNode
 	confirmText?: ReactNode
 	cancelText?: string
 	variant?: 'danger' | 'warning' | 'info'
 	isLoading?: boolean
-	icon?: ReactNode
 	direction?: 'rtl' | 'ltr'
 }
 
-const variantConfig = {
-	danger: {
-		icon: <FiTrash2 size={24} />,
-		iconBg: 'bg-error/10',
-		iconColor: 'text-error',
-		confirmBg: 'bg-error hover:bg-error/90',
-		confirmText: 'text-white',
-	},
-	warning: {
-		icon: <TfiAlert size={24} />,
-		iconBg: 'bg-warning/10',
-		iconColor: 'text-warning',
-		confirmBg: 'bg-warning hover:bg-warning/90',
-		confirmText: 'text-white',
-	},
-	info: {
-		icon: <HiOutlineInformationCircle size={24} />,
-		iconBg: 'bg-info/10',
-		iconColor: 'text-info',
-		confirmBg: 'bg-info/80 hover:bg-info/90',
-		confirmText: 'text-white',
-	},
+const confirmStyles = {
+	danger: 'btn-error',
+	warning: 'btn-warning',
+	info: 'btn-primary',
 }
 
 export function ConfirmationModal({
 	isOpen,
 	onClose,
 	onConfirm,
-	title = 'Confirm Operation',
-	message = 'Are you sure you want to perform this operation?',
-	confirmText = 'Confirm',
-	cancelText = 'Cancel',
+	title,
+	message,
+	confirmText,
+	cancelText,
 	variant = 'danger',
 	isLoading = false,
-	icon,
 	direction,
 }: ConfirmationModalProps) {
-	const config = variantConfig[variant]
-	const displayIcon = icon || config.icon
+	const { LL } = useI18nContext()
 
 	const handleConfirm = () => {
-		if (!isLoading) {
-			onConfirm()
-		}
+		if (!isLoading) onConfirm()
 	}
 
 	const handleCancel = () => {
-		if (!isLoading) {
-			onClose()
-		}
+		if (!isLoading) onClose()
 	}
 
 	return (
@@ -79,47 +53,25 @@ export function ConfirmationModal({
 			direction={direction}
 			closeOnBackdropClick={!isLoading}
 			showCloseButton={!isLoading}
-			title={' '}
+			title={title ?? LL.modals.confirmTitle()}
 		>
-			<div className="space-y-2 text-center">
-				<div className="flex justify-center">
-					<div
-						className={`w-16 h-16 rounded-full flex items-center justify-center ${config.iconBg}`}
-					>
-						<div className={config.iconColor}>{displayIcon}</div>
-					</div>
-				</div>
+			<div className="text-sm text-muted">
+				{message ?? LL.modals.confirmMessage()}
+			</div>
 
-				{title && <h3 className="text-lg font-semibold text-content">{title}</h3>}
-
-				<div className="text-sm leading-relaxed text-muted">
-					{typeof message === 'string' ? <p>{message}</p> : message}
-				</div>
-
-				<div className="flex gap-3 pt-2">
-					<Button
-						onClick={handleCancel}
-						size="md"
-						disabled={isLoading}
-						className="flex-1 border border-content/20 text-content hover:bg-base-300/50 rounded-2xl"
-					>
-						{cancelText}
-					</Button>
-					<Button
-						onClick={handleConfirm}
-						size="md"
-						disabled={isLoading}
-						loading={isLoading}
-						loadingText={
-							<div className="flex items-center gap-1">
-								<span className="text-xs">Please wait ...</span>
-							</div>
-						}
-						className={`flex-1 ${config.confirmBg} ${config.confirmText} border-none rounded-2xl`}
-					>
-						{confirmText}
-					</Button>
-				</div>
+			<div className="mt-5 grid grid-cols-2 gap-2">
+				<Button onClick={handleCancel} size="sm" disabled={isLoading}>
+					{cancelText ?? LL.common.cancel()}
+				</Button>
+				<Button
+					onClick={handleConfirm}
+					size="sm"
+					disabled={isLoading}
+					loading={isLoading}
+					className={confirmStyles[variant]}
+				>
+					{confirmText ?? LL.common.confirm()}
+				</Button>
 			</div>
 		</Modal>
 	)

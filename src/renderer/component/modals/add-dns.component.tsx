@@ -1,5 +1,6 @@
 import type React from 'react'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
+import { TbAlertCircle } from 'react-icons/tb'
 
 import type { setState } from '../../interfaces/react.interface'
 import { useI18nContext } from '../../../i18n/i18n-react'
@@ -209,133 +210,73 @@ export function AddDnsModalComponent(props: Props) {
 			isOpen={props.isOpen}
 			onClose={() => props.setIsOpen(false)}
 			size="md"
-			title="Add Server"
+			title={LL.modals.addServer()}
 		>
-			<div className="flex flex-col gap-2 py-2">
+			<div className="flex flex-col gap-4">
 				<TabNavigation
 					tabs={[
-						{
-							id: 'ipv4',
-							label: 'IPV4',
-						},
-						{
-							id: 'Default',
-							label: 'Default',
-						},
+						{ id: 'ipv4', label: LL.modals.custom() },
+						{ id: 'Default', label: LL.modals.default() },
 					]}
-					activeTab={type}
-					tabMode="simple"
+					activeTab={type as string}
 					onTabClick={(val) => setType(val as any)}
 				/>
 
 				{type === 'ipv4' ? (
-					<div className={'px-2 flex flex-col gap-y-2'}>
-						<div>
-							<span className="label-text text-lg font-[balooTamma]">
-								Name
-							</span>
+					<div className="flex flex-col gap-3">
+						<label className="flex flex-col gap-1.5 text-xs font-medium text-muted">
+							{LL.pages.addCustomDns.NameOfServer()}
 							<TextInput
 								onChange={(v) => setServerName(v)}
 								value={serverName}
-								placeholder="enter server name"
+								placeholder={LL.modals.serverNameHint()}
+								className="text-base-content"
 							/>
-						</div>
+						</label>
 
-						<div className={'flex flex-col h-full w-full'}>
-							{validationMessage && (
-								<div className="text-[12px] alert alert-error font-[Inter] h-2 text-center flex items-center">
-									{validationMessage}
-								</div>
-							)}
+						<AddressRow
+							label={LL.modals.preferred()}
+							name="serverInput-1"
+							required
+							onChange={onChange}
+						/>
+						<AddressRow
+							label={LL.modals.alternate()}
+							name="serverInput-2"
+							onChange={onChange}
+						/>
 
-							<div className="flex flex-row items-center justify-between w-full gap-2 mt-2">
-								<span className="text-gray-700 font-[balooTamma] dark:text-gray-300 text-[12px]">
-									Preferred DNS server:
-									<span className="text-red-500 text-[20px]">*</span>
-								</span>
-								<div>
-									{[1, 2, 3, 4].map((i, index) =>
-										InputDNS(index, `serverInput-1`, onChange)
-									)}
-								</div>
-							</div>
-
-							<div className="flex flex-row items-center justify-between w-full gap-2 mt-2">
-								<span className="text-gray-700 font-[balooTamma] dark:text-gray-300 text-[12px]">
-									Alternate DNS server:
-								</span>
-								<div>
-									{[1, 2, 3, 4].map((i, index) =>
-										InputDNS(index, 'serverInput-2', onChange)
-									)}
-								</div>
-							</div>
-						</div>
+						{validationMessage && (
+							<p className="flex items-center gap-1.5 text-xs text-error">
+								<TbAlertCircle size={16} className="shrink-0" />
+								{validationMessage}
+							</p>
+						)}
 					</div>
 				) : (
-					<div>
-						<div className={'grid'}>
-							<div>
-								<p className="text-[13px] dark:text-gray-400 font-[Inter] bg-[#f2f2f2] dark:bg-[#262626] p-2 rounded-md">
-									Set the default DNS server for your system. This will
-									be used when no custom server is set. (Optional)
-								</p>
-							</div>
-							<div className={''}>
-								<div className={'gap-1 grid grid-cols-1'} dir={'ltr'}>
-									<div className="flex flex-row items-center justify-between w-full gap-2 mt-2">
-										<span className="text-gray-700 font-[balooTamma] dark:text-gray-300 text-[12px]">
-											Preferred DNS server:
-											<span className="text-red-500 text-[20px]">
-												*
-											</span>
-										</span>
-										<div>
-											{[1, 2, 3, 4].map((i, index) =>
-												InputDNS(
-													index,
-													'def-serverInput-1',
-													onChange
-												)
-											)}
-										</div>
-									</div>
+					<div className="flex flex-col gap-3">
+						<p className="text-xs text-muted">{LL.modals.defaultHint()}</p>
 
-									<div className="flex flex-row items-center justify-between w-full gap-2 mt-2">
-										<span className="text-gray-700 font-[balooTamma] dark:text-gray-300 text-[12px]">
-											Alternate DNS server:
-										</span>
-										<div>
-											{[1, 2, 3, 4].map((i, index) =>
-												InputDNS(
-													index,
-													'def-serverInput-2',
-													onChange
-												)
-											)}
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
+						<AddressRow
+							label={LL.modals.preferred()}
+							name="def-serverInput-1"
+							required
+							onChange={onChange}
+						/>
+						<AddressRow
+							label={LL.modals.alternate()}
+							name="def-serverInput-2"
+							onChange={onChange}
+						/>
 					</div>
 				)}
 
-				<div className="flex flex-row gap-2">
-					<Button
-						size="md"
-						className="normal-case font-[balooTamma]  rounded-xl"
-						onClick={handleOpen}
-					>
-						Close
+				<div className="flex gap-2">
+					<Button size="md" onClick={handleOpen}>
+						{LL.common.close()}
 					</Button>
-					<Button
-						size="md"
-						isPrimary
-						className={'flex-1 normal-case  font-[balooTamma] rounded-xl'}
-						onClick={addHandler}
-					>
-						Add
+					<Button size="md" isPrimary className="flex-1" onClick={addHandler}>
+						{LL.buttons.add()}
 					</Button>
 				</div>
 			</div>
@@ -343,19 +284,37 @@ export function AddDnsModalComponent(props: Props) {
 	)
 }
 
-function InputDNS(index: number, className: string, onChange: any) {
+interface AddressRowProps {
+	label: string
+	name: string
+	required?: boolean
+	onChange: (event: React.ChangeEvent<HTMLInputElement>) => void
+}
+
+/** Four numbers with dots between them. The dots stay `span`s: typing jumps over them. */
+function AddressRow({ label, name, required, onChange }: AddressRowProps) {
 	return (
-		<>
-			<input
-				key={index}
-				type="text"
-				className={`${className} input w-10 p-0! h-10 rounded-xl font-[Inter] outline-none! transition-all duration-300 focus:ring-1 focus:ring-primary/20 focus:border-primary text-center`}
-				maxLength={3}
-				onChange={onChange}
-			/>
-			{index === 3 ? null : (
-				<span className="text-gray-400  font-[balooTamma]">.</span>
-			)}
-		</>
+		<div className="flex items-center justify-between gap-3">
+			<span className="text-xs font-medium text-muted">
+				{label}
+				{required && <span className="ms-1 text-error">*</span>}
+			</span>
+
+			<div dir="ltr" className="flex items-center gap-1.5">
+				{[0, 1, 2, 3].map((index) => (
+					<Fragment key={index}>
+						<input
+							type="text"
+							inputMode="numeric"
+							aria-label={`${label} ${index + 1}`}
+							className={`${name} input field h-10 w-12 p-0 text-center text-sm outline-none! transition-colors duration-150 focus:border-primary`}
+							maxLength={3}
+							onChange={onChange}
+						/>
+						{index < 3 && <span className="text-muted">.</span>}
+					</Fragment>
+				))}
+			</div>
+		</div>
 	)
 }

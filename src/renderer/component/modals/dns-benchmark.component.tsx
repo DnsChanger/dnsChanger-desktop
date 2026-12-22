@@ -1,6 +1,7 @@
 import { useContext, useMemo, useState } from 'react'
-import { IoFlash, IoPlay } from 'react-icons/io5'
-import { MdCheckCircle } from 'react-icons/md'
+import { TbPlayerPlay, TbStarFilled } from 'react-icons/tb'
+
+import { useI18nContext } from '../../../i18n/i18n-react'
 
 import type { setState } from '../../interfaces/react.interface'
 import type { Server } from '../../../shared/interfaces/server.interface'
@@ -10,6 +11,7 @@ import {
 	benchmarkTargets,
 } from '../../../shared/constants/benchmark-targets.constant'
 
+import { cn } from '../../utils/cn'
 import { getPingIcon } from '../../utils/icons.util'
 import { appNotif } from '../../notifications/appNotif'
 import { serversContext } from '../../context/servers.context'
@@ -24,21 +26,16 @@ interface Props {
 	servers: Server[]
 }
 
-const statusStyles: Record<DnsBenchmarkResult['status'], string> = {
-	ok: 'bg-success/15 text-success',
-	blocked: 'bg-error/15 text-error',
-	error: 'bg-error/15 text-error',
-	failed: 'bg-base-300 text-base-content/50',
-}
-
-const statusLabels: Record<DnsBenchmarkResult['status'], string> = {
-	ok: 'Reachable',
-	blocked: 'Blocked (403)',
-	error: 'Error',
-	failed: 'Failed',
-}
-
 export function DnsBenchmarkModalComponent(props: Props) {
+	const { LL } = useI18nContext()
+
+	const statusLabels: Record<DnsBenchmarkResult['status'], string> = {
+		ok: LL.modals.reachable(),
+		blocked: LL.modals.blocked(),
+		error: LL.modals.error(),
+		failed: LL.modals.failed(),
+	}
+
 	const { setSelected } = useContext(serversContext)
 	const [targetKey, setTargetKey] = useState<string>(benchmarkTargets[0].key)
 	const [customUrl, setCustomUrl] = useState<string>('')
@@ -122,136 +119,137 @@ export function DnsBenchmarkModalComponent(props: Props) {
 		<Modal
 			isOpen={props.isOpen}
 			onClose={handleClose}
-			title="Find Best DNS Server"
+			title={LL.home.findBest()}
 			size="lg"
 		>
-			<div className="flex flex-col justify-between gap-3.5 py-1">
-				<p className="text-xs text-base-content/60">
-					Tests latency for {props.servers.length} DNS server
-					{props.servers.length === 1 ? '' : 's'} against your selected target
-					website to find the fastest and most reliable connection.
+			<div className="flex flex-col gap-3">
+				<p className="text-xs text-muted">
+					{LL.modals.benchmarkIntro({ count: props.servers.length })}
 				</p>
 
-				<div className="flex flex-col gap-1.5">
-					<span className="text-xs font-medium text-base-content/70">
-						Target website for speed benchmark
-					</span>
-
-					<select
-						value={targetKey}
-						disabled={isTesting}
-						onChange={(e) => setTargetKey(e.target.value)}
-						className="border cursor-pointer select select-sm rounded-xl bg-base-200 border-base-300 outline-primary/30 text-xs font-medium"
-					>
-						<option value={CUSTOM_BENCHMARK_TARGET_KEY}>Custom URL...</option>
-						{benchmarkTargets.map((target) => (
-							<option key={target.key} value={target.key}>
-								{target.label}
-							</option>
-						))}
-					</select>
-
-					{isCustomTarget && (
-						<TextInput
-							value={customUrl}
-							onChange={setCustomUrl}
-							placeholder="https://example.com"
+				<div className="flex items-end gap-2">
+					<label className="flex min-w-0 flex-1 flex-col gap-1.5 text-xs font-medium text-muted">
+						{LL.modals.benchmarkTarget()}
+						<select
+							value={targetKey}
 							disabled={isTesting}
-						/>
-					)}
+							onChange={(e) => setTargetKey(e.target.value)}
+							className="select field w-full cursor-pointer text-sm text-base-content"
+						>
+							<option value={CUSTOM_BENCHMARK_TARGET_KEY}>
+								{LL.modals.customUrl()}
+							</option>
+							{benchmarkTargets.map((target) => (
+								<option key={target.key} value={target.key}>
+									{target.label}
+								</option>
+							))}
+						</select>
+					</label>
+
+					<Button
+						size="md"
+						isPrimary
+						loading={isTesting}
+						disabled={isTesting}
+						onClick={startTest}
+						className="min-w-32"
+					>
+						<TbPlayerPlay size={16} />
+						{LL.modals.runTest()}
+					</Button>
 				</div>
 
-				<Button
-					size="sm"
-					isPrimary
-					loading={isTesting}
-					disabled={isTesting}
-					onClick={startTest}
-					className="rounded-xl py-2 font-medium cursor-pointer"
-				>
-					<div className="flex items-center justify-center gap-2">
-						<IoPlay size={14} />
-						{isTesting ? 'Testing DNS Servers...' : 'Run Speed Test'}
-					</div>
-				</Button>
+				{isCustomTarget && (
+					<TextInput
+						value={customUrl}
+						onChange={setCustomUrl}
+						placeholder="https://example.com"
+						direction="ltr"
+						disabled={isTesting}
+					/>
+				)}
 
-				<div className="flex flex-col gap-2 max-h-64 overflow-y-auto pr-0.5">
-					{isTesting &&
-						Array.from({ length: 4 }).map((_, index) => (
-							<div
-								key={index}
-								className="h-12 rounded-xl skeleton bg-base-200"
-							/>
+				{isTesting && (
+					<div className="flex flex-col gap-2">
+						{[0, 1, 2, 3].map((index) => (
+							<div key={index} className="skeleton h-12 bg-base-200" />
 						))}
+					</div>
+				)}
 
-					{!isTesting && sortedResults?.length === 0 && (
-						<div className="py-8 text-xs text-center rounded-xl bg-base-200 text-base-content/50">
-							No DNS server results available
-						</div>
-					)}
+				{!isTesting && sortedResults?.length === 0 && (
+					<div className="rounded-field bg-base-200 py-8 text-center text-xs text-muted">
+						{LL.modals.noResults()}
+					</div>
+				)}
 
-					{!isTesting &&
-						sortedResults?.map((result) => {
+				{!isTesting && !!sortedResults?.length && (
+					<ul className="divide-y divide-line rounded-field border border-line">
+						{sortedResults.map((result) => {
 							const isBest = bestServerResult?.key === result.key
 
 							return (
-								<div
+								<li
 									key={result.key}
-									className={`flex items-center justify-between gap-2 px-3 py-2 border rounded-xl transition-all ${
-										isBest
-											? 'bg-base-100 border-success/40 shadow-sm'
-											: 'bg-base-200 border-base-300'
-									}`}
+									className="flex h-13 items-center gap-3 px-3"
 								>
-									<div className="flex flex-col min-w-0">
-										<div className="flex items-center gap-2">
-											<span className="text-xs font-semibold truncate text-base-content">
+									<div className="min-w-0 flex-1">
+										<div className="flex items-center gap-2 text-sm font-medium">
+											<span className="truncate">
 												{result.name}
 											</span>
 											{isBest && (
-												<span className="px-1.5 py-0.2 text-[9px] rounded-lg bg-success/20 text-success">
-													#1 Best
+												<span className="flex shrink-0 items-center gap-1 text-xs text-primary">
+													<TbStarFilled size={12} />
+													{LL.modals.best()}
 												</span>
 											)}
 										</div>
 										<span
-											className={`w-fit mt-0.5 rounded-lg px-2 py-0.5 text-[10px] font-medium ${
-												statusStyles[result.status]
-											}`}
+											className={cn(
+												'text-xs',
+												statusColors[result.status]
+											)}
 										>
 											{statusLabels[result.status]}
 										</span>
 									</div>
 
-									<div className="flex items-center gap-2.5 shrink-0">
-										<div className="flex items-center gap-1 select-none">
-											{getPingIcon(result.ping)}
-											<span className="text-xs font-mono text-base-content/70">
-												{result.ping === -1
-													? 'N/A'
-													: `${result.ping}ms`}
-											</span>
-										</div>
+									<div className="flex items-center gap-1.5 text-xs text-muted">
+										{getPingIcon(result.ping)}
+										<span dir="ltr" className="tabular-nums">
+											{result.ping === -1
+												? LL.common.notAvailable()
+												: `${result.ping} ms`}
+										</span>
+									</div>
 
+									<div className="flex w-18 justify-end">
 										{result.status === 'ok' && (
 											<Button
 												size="xs"
-												className={`rounded-lg font-medium cursor-pointer ${
-													isBest
-														? 'btn-success btn-outline text-success hover:bg-success hover:text-success-content'
-														: 'btn-ghost text-primary hover:bg-base-300'
-												}`}
+												className="h-7 px-3"
+												isPrimary={isBest}
 												onClick={() => selectServer(result)}
 											>
-												Select
+												{LL.common.select()}
 											</Button>
 										)}
 									</div>
-								</div>
+								</li>
 							)
 						})}
-				</div>
+					</ul>
+				)}
 			</div>
 		</Modal>
 	)
+}
+
+const statusColors: Record<DnsBenchmarkResult['status'], string> = {
+	ok: 'text-success',
+	blocked: 'text-error',
+	error: 'text-error',
+	failed: 'text-muted',
 }

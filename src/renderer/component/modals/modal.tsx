@@ -1,6 +1,9 @@
 import React, { type ReactNode, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { IoClose } from 'react-icons/io5'
+import { TbX } from 'react-icons/tb'
+
+import { useI18nContext } from '../../../i18n/i18n-react'
+import { cn } from '../../utils/cn'
 
 type ModalProps = {
 	isOpen: boolean
@@ -15,10 +18,10 @@ type ModalProps = {
 }
 
 const sizeClasses = {
-	sm: 'max-w-sm max-h-[80vh]',
-	md: 'max-w-md max-h-[80vh]',
-	lg: 'max-w-lg max-h-[80vh]',
-	xl: 'max-w-4xl max-h-[80vh]',
+	sm: 'max-w-sm max-h-[86vh]',
+	md: 'max-w-md max-h-[86vh]',
+	lg: 'max-w-lg max-h-[86vh]',
+	xl: 'max-w-4xl max-h-[86vh]',
 	full: 'max-w-[95vw] max-h-[95vh]',
 } as const
 
@@ -29,10 +32,11 @@ export default function Modal({
 	size = 'md',
 	children,
 	closeOnBackdropClick = true,
-	direction = 'ltr',
+	direction,
 	showCloseButton = true,
 	className = '',
 }: ModalProps) {
+	const { LL, locale } = useI18nContext()
 	const dialogRef = useRef<HTMLDialogElement>(null)
 
 	useEffect(() => {
@@ -62,53 +66,37 @@ export default function Modal({
 		onClose()
 	}
 
-	const sizeClass = sizeClasses[size] || sizeClasses.md
-
 	return createPortal(
 		<dialog
 			ref={dialogRef}
-			dir={direction}
+			dir={direction ?? (locale === 'fa' ? 'rtl' : 'ltr')}
 			onCancel={handleCancel}
 			onClick={handleBackdropClick}
-			className="modal"
+			className="modal text-base-content"
 		>
 			<div
-				className={`
-          modal-box 
-          rounded-xl md:rounded-2xl 
-          p-3 md:p-4 
-          shadow-xl 
-          overflow-hidden
-          ${sizeClass}
-          ${className}
-        `}
+				className={cn(
+					'modal-box flex flex-col overflow-hidden border border-line p-0 shadow-none',
+					sizeClasses[size],
+					className
+				)}
 			>
 				{(title || showCloseButton) && (
-					<div className="flex items-center justify-between gap-2 mb-2 md:mb-3 md:gap-4">
-						{title && (
-							<h3 className="text-base font-semibold md:text-lg">
-								{title}
-							</h3>
-						)}
+					<div className="flex shrink-0 items-center justify-between gap-3 px-4 pt-3 pb-2">
+						<h3 className="text-base font-semibold">{title}</h3>
 						{showCloseButton && (
 							<button
 								type="button"
 								onClick={onClose}
-								className="min-h-0 p-0 rounded-full  btn btn-sm btn-ghost w-7 h-7 md:w-8 md:h-8 text-base-content/60 hover:text-base-content hover:bg-base-content/10"
-								aria-label="Close modal"
+								className="icon-btn -me-1"
+								aria-label={LL.common.close()}
 							>
-								<IoClose className="w-5 h-5" />
+								<TbX size={18} />
 							</button>
 						)}
 					</div>
 				)}
-				<div
-					className={`
-            overflow-y-auto overflow-x-hidden 
-            pr-0.5 md:pr-1
-            ${size !== 'full' ? 'max-h-[70vh]' : 'max-h-[85vh]'}
-          `}
-				>
+				<div className="min-h-0 overflow-x-hidden overflow-y-auto px-4 pb-4">
 					{children}
 				</div>
 			</div>

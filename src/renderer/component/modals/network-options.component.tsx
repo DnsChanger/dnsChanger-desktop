@@ -1,11 +1,20 @@
 import { useContext, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
-import { MdLan, MdWifi, MdRefresh, MdCheckCircle } from 'react-icons/md'
-import { TbNetwork } from 'react-icons/tb'
+import {
+	TbCircleCheckFilled,
+	TbNetwork,
+	TbRefresh,
+	TbSitemap,
+	TbWifi,
+} from 'react-icons/tb'
+
+import { useI18nContext } from '../../../i18n/i18n-react'
 import { settingStore } from '../../app'
 import { serversContext } from '../../context/servers.context'
 import type { setState } from '../../interfaces/react.interface'
 import type { ServersContext } from '../../interfaces/servers-context.interface'
+import { cn } from '../../utils/cn'
+import { TabNavigation } from '../tab/tab-navigation'
 import Modal from './modal'
 import { Button } from '../button/button'
 
@@ -26,6 +35,7 @@ interface Props {
 type FilterType = 'all' | 'lan' | 'wifi'
 
 export function NetworkOptionsModalComponent(props: Props) {
+	const { LL } = useI18nContext()
 	const { setNetwork, network } = useContext<ServersContext>(serversContext)
 	const [loading, setLoading] = useState<boolean>(true)
 	const [interfaces, setInterfaces] = useState<NetworkInterfaceItem[]>([])
@@ -57,12 +67,15 @@ export function NetworkOptionsModalComponent(props: Props) {
 		settingStore.network_interface = name
 		window.ipc.saveSettings(settingStore).catch(() => {})
 		setNetwork(name)
-		toast.success(`Network interface set to: ${name === 'Auto' ? 'Auto Detect' : name}`)
+		toast.success(
+			`Network interface set to: ${name === 'Auto' ? 'Auto Detect' : name}`
+		)
 	}
 
 	if (!props.isOpen) return null
 
-	const currentSelected = network || window.storePreload.get('settings').network_interface || 'Auto'
+	const currentSelected =
+		network || window.storePreload.get('settings').network_interface || 'Auto'
 
 	const filteredInterfaces = interfaces.filter((item) => {
 		if (activeFilter === 'lan') return item.type === 'Wired'
@@ -77,190 +90,147 @@ export function NetworkOptionsModalComponent(props: Props) {
 		<Modal
 			isOpen={props.isOpen}
 			onClose={() => props.setIsOpen(false)}
-			title={
-				<div className="flex items-center gap-2">
-					<TbNetwork className="text-primary text-xl" />
-					<span>Network Switcher</span>
-				</div>
-			}
+			title={LL.home.switchNetwork()}
 			size="md"
 		>
-			<div className="space-y-4 py-1">
-				<div className="flex items-center justify-between gap-2 border-b border-base-300 pb-3">
-					<div className="flex items-center gap-1.5">
-						<button
-							type="button"
-							onClick={() => setActiveFilter('all')}
-							className={`btn btn-xs rounded-lg font-medium ${
-								activeFilter === 'all'
-									? 'btn-primary'
-									: 'btn-ghost text-base-content/70 hover:text-base-content'
-							}`}
-						>
-							All ({interfaces.length})
-						</button>
-						<button
-							type="button"
-							onClick={() => setActiveFilter('lan')}
-							className={`btn btn-xs rounded-lg font-medium gap-1 ${
-								activeFilter === 'lan'
-									? 'btn-primary'
-									: 'btn-ghost text-base-content/70 hover:text-base-content'
-							}`}
-						>
-							<MdLan size={14} />
-							LAN ({lanCount})
-						</button>
-						<button
-							type="button"
-							onClick={() => setActiveFilter('wifi')}
-							className={`btn btn-xs rounded-lg font-medium gap-1 ${
-								activeFilter === 'wifi'
-									? 'btn-primary'
-									: 'btn-ghost text-base-content/70 hover:text-base-content'
-							}`}
-						>
-							<MdWifi size={14} />
-							Wi-Fi ({wifiCount})
-						</button>
-					</div>
+			<div className="flex flex-col gap-3">
+				<div className="flex items-center gap-2">
+					<TabNavigation
+						className="flex-1"
+						tabs={[
+							{
+								id: 'all',
+								label: `${LL.home.all()} (${interfaces.length})`,
+							},
+							{
+								id: 'lan',
+								label: `${LL.modals.lan()} (${lanCount})`,
+								icon: <TbSitemap size={14} />,
+							},
+							{
+								id: 'wifi',
+								label: `${LL.modals.wifi()} (${wifiCount})`,
+								icon: <TbWifi size={14} />,
+							},
+						]}
+						activeTab={activeFilter}
+						onTabClick={setActiveFilter}
+					/>
 
 					<button
 						type="button"
 						onClick={fetchNetworkInterfaces}
 						disabled={loading}
-						className="btn btn-xs btn-ghost rounded-lg text-base-content/60 hover:text-base-content"
-						title="Refresh Adapters"
+						className="icon-btn"
+						aria-label={LL.common.refresh()}
+						title={LL.common.refresh()}
 					>
-						<MdRefresh size={16} className={loading ? 'animate-spin' : ''} />
+						<TbRefresh
+							size={16}
+							className={loading ? 'animate-spin-slow' : ''}
+						/>
 					</button>
 				</div>
 
-				<div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+				<div className="-me-2 flex h-60 flex-col gap-2 overflow-y-auto pe-2">
 					{activeFilter === 'all' && (
-						<div
-							onClick={() => handleSelectInterface('Auto')}
-							className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
-								currentSelected === 'Auto'
-									? 'bg-primary/10 border-primary shadow-sm'
-									: 'bg-base-200 border-base-300 hover:border-primary/40 hover:bg-base-200/80'
-							}`}
-						>
-							<div className="flex items-center gap-3">
-								<div
-									className={`p-2.5 rounded-xl ${
-										currentSelected === 'Auto'
-											? 'bg-primary text-primary-content'
-											: 'bg-base-300 text-base-content/70'
-									}`}
-								>
-									<TbNetwork size={20} />
-								</div>
-								<div>
-									<div className="flex items-center gap-2">
-										<h4 className="font-semibold text-sm text-base-content">
-											Auto (Detect Active)
-										</h4>
-										<span className="badge badge-sm badge-ghost text-[10px] py-0.5">
-											Recommended
-										</span>
-									</div>
-									<p className="text-xs text-base-content/60 mt-0.5">
-										Automatically applies DNS to the active gateway interface
-									</p>
-								</div>
-							</div>
-
-							{currentSelected === 'Auto' && (
-								<MdCheckCircle className="text-primary text-xl shrink-0" />
-							)}
-						</div>
+						<AdapterOption
+							icon={<TbNetwork size={18} />}
+							name={LL.preferences.autoAdapter()}
+							detail={LL.modals.autoHint()}
+							isSelected={currentSelected === 'Auto'}
+							onSelect={() => handleSelectInterface('Auto')}
+						/>
 					)}
 
 					{loading ? (
-						<div className="py-8 flex flex-col items-center justify-center gap-2 text-base-content/60">
-							<span className="loading loading-spinner loading-md text-primary"></span>
-							<span className="text-xs">Scanning network interfaces...</span>
+						<div className="flex flex-1 flex-col items-center justify-center gap-2 text-xs text-muted">
+							<span className="loading loading-spinner loading-sm" />
+							{LL.toolbox.scanning()}
 						</div>
 					) : filteredInterfaces.length === 0 ? (
-						<div className="py-6 text-center text-xs text-base-content/50 border border-dashed border-base-300 rounded-2xl">
-							No {activeFilter === 'lan' ? 'LAN' : activeFilter === 'wifi' ? 'Wi-Fi' : ''} network adapters found
+						<div className="flex flex-1 items-center justify-center text-xs text-muted">
+							{LL.toolbox.noAdapters()}
 						</div>
 					) : (
-						filteredInterfaces.map((item) => {
-							const isSelected = currentSelected === item.name
-							const isWireless = item.type === 'Wireless'
-
-							return (
-								<div
-									key={item.name}
-									onClick={() => handleSelectInterface(item.name)}
-									className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
-										isSelected
-											? 'bg-primary/10 border-primary shadow-sm'
-											: 'bg-base-200 border-base-300 hover:border-primary/40 hover:bg-base-200/80'
-									}`}
-								>
-									<div className="flex items-center gap-3 min-w-0 flex-1">
-										<div
-											className={`p-2.5 rounded-xl shrink-0 ${
-												isSelected
-													? 'bg-primary text-primary-content'
-													: 'bg-base-300 text-base-content/70'
-											}`}
-										>
-											{isWireless ? <MdWifi size={20} /> : <MdLan size={20} />}
-										</div>
-
-										<div className="min-w-0 flex-1">
-											<div className="flex items-center gap-2">
-												<h4 className="font-semibold text-sm text-base-content truncate">
-													{item.name}
-												</h4>
-												<span
-													className={`badge badge-sm text-[10px] ${
-														isWireless
-															? 'badge-secondary badge-outline'
-															: 'badge-info badge-outline'
-													}`}
-												>
-													{isWireless ? 'Wi-Fi' : 'LAN'}
-												</span>
-												{item.gateway_ip && (
-													<span className="badge badge-sm badge-success text-success-content text-[10px]">
-														Connected
-													</span>
-												)}
-											</div>
-
-											<div className="flex flex-wrap items-center gap-x-3 text-[11px] text-base-content/60 mt-1 font-mono">
-												{item.ip_address && (
-													<span>IP: {item.ip_address}</span>
-												)}
-												{item.gateway_ip && (
-													<span>Gateway: {item.gateway_ip}</span>
-												)}
-											</div>
-										</div>
-									</div>
-
-									{isSelected && (
-										<MdCheckCircle className="text-primary text-xl shrink-0 ml-2" />
-									)}
-								</div>
-							)
-						})
+						filteredInterfaces.map((item) => (
+							<AdapterOption
+								key={item.name}
+								icon={
+									item.type === 'Wireless' ? (
+										<TbWifi size={18} />
+									) : (
+										<TbSitemap size={18} />
+									)
+								}
+								name={item.name}
+								detail={[item.ip_address, item.gateway_ip]
+									.filter(Boolean)
+									.join(' · ')}
+								isConnected={!!item.gateway_ip}
+								isSelected={currentSelected === item.name}
+								onSelect={() => handleSelectInterface(item.name)}
+							/>
+						))
 					)}
 				</div>
 
-				<Button
-					className="w-full rounded-xl"
-					onClick={() => props.setIsOpen(false)}
-					size="sm"
-				>
-					Done
+				<Button onClick={() => props.setIsOpen(false)} size="md">
+					{LL.common.done()}
 				</Button>
 			</div>
 		</Modal>
+	)
+}
+
+interface AdapterOptionProps {
+	icon: React.ReactNode
+	name: string
+	detail: string
+	isConnected?: boolean
+	isSelected: boolean
+	onSelect: () => void
+}
+
+function AdapterOption({
+	icon,
+	name,
+	detail,
+	isConnected,
+	isSelected,
+	onSelect,
+}: AdapterOptionProps) {
+	const { LL } = useI18nContext()
+
+	return (
+		<button
+			type="button"
+			aria-pressed={isSelected}
+			onClick={onSelect}
+			className={cn(
+				'flex h-14 w-full shrink-0 items-center gap-3 rounded-field border px-3 text-start transition-colors duration-150',
+				isSelected
+					? 'border-primary bg-primary/10'
+					: 'border-line hover:bg-base-200'
+			)}
+		>
+			<span className={cn('shrink-0', isSelected ? 'text-primary' : 'text-muted')}>
+				{icon}
+			</span>
+
+			<span className="min-w-0 flex-1">
+				<span className="block truncate text-sm font-medium">{name}</span>
+				<span className="flex gap-2 text-xs text-muted">
+					{isConnected && (
+						<span className="text-success">{LL.common.connected()}</span>
+					)}
+					<span className="truncate">{detail || LL.toolbox.noIp()}</span>
+				</span>
+			</span>
+
+			{isSelected && (
+				<TbCircleCheckFilled size={18} className="shrink-0 text-primary" />
+			)}
+		</button>
 	)
 }
