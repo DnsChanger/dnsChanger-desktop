@@ -59,6 +59,10 @@ $seed.PSObject.Properties.Remove('defaultServer')
 $server = Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$kit\serve.ps1`"" -PassThru
 
 try {
+	# 2.3.14 asks two seconds after it starts, which the server's own start can outlast.
+	$listening = Wait-Until { [bool](Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue) } 60
+	Assert-That $listening 'the test server is listening'
+
 	Start-Process "$folder\DNS Changer.exe"
 
 	Assert-That (Wait-Until { Test-Path $newKey } 600) '2.3.14 downloaded and started the installer'
