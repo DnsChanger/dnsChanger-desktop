@@ -12,10 +12,11 @@ pub const FEED: &str = "https://github.com/DnsChanger/dnsChanger-desktop/release
 
 const LARGEST_INSTALLER: u64 = 500 * 1024 * 1024;
 
-pub fn latest(feed: &str) -> Result<Release, String> {
-    let text = crate::http::get_text(&format!("{feed}/latest.yml"))?;
+/// Reads the release file `name` and picks the installer ending in `extension`.
+pub fn latest(feed: &str, name: &str, extension: &str) -> Result<Release, String> {
+    let text = crate::http::get_text(&format!("{feed}/{name}"))?;
 
-    parse(&text).ok_or_else(|| "the release file could not be read".into())
+    parse(&text, extension).ok_or_else(|| "the release file could not be read".into())
 }
 
 /// Saves the installer in `folder`, only if it is exactly what the release describes.

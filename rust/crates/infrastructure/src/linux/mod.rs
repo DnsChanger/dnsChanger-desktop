@@ -5,6 +5,7 @@ pub mod adapters;
 pub mod appimage_service;
 pub mod desktop;
 pub mod gateway;
+pub mod installer;
 pub mod network;
 pub mod nmcli;
 pub mod ping;

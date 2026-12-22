@@ -12,7 +12,7 @@ releaseDate: '2026-12-22T00:00:00.000Z'
 ";
 
 fn release() -> Release {
-    parse(YML).unwrap()
+    parse(YML, ".exe").unwrap()
 }
 
 #[test]
@@ -28,7 +28,7 @@ fn reads_the_release_file() {
         }
     );
 
-    let staged = parse(&format!("{YML}stagingPercentage: 10\n")).unwrap();
+    let staged = parse(&format!("{YML}stagingPercentage: 10\n"), ".exe").unwrap();
 
     assert_eq!(staged.staging, Some(10));
 }
@@ -42,15 +42,12 @@ fn refuses_a_file_that_is_not_a_plain_installer_name() {
         "setup.msi",
         "",
     ] {
-        let yml = YML.replace(
-            "path: DNS-Changer-win-x64-3.1.0.exe",
-            &format!("path: {name}"),
-        );
+        let yml = YML.replace("DNS-Changer-win-x64-3.1.0.exe", name);
 
-        assert_eq!(parse(&yml), None, "{name}");
+        assert_eq!(parse(&yml, ".exe"), None, "{name}");
     }
 
-    assert_eq!(parse("<html>not found</html>"), None);
+    assert_eq!(parse("<html>not found</html>", ".exe"), None);
 }
 
 #[test]
@@ -77,4 +74,31 @@ fn a_staged_release_reaches_only_its_share() {
 
     assert!(offered(&staged, "3.0.0", 9));
     assert!(!offered(&staged, "3.0.0", 10));
+}
+
+const LINUX: &str = "version: 3.1.0
+files:
+  - url: DNS-Changer-linux-x86_64-3.1.0.AppImage
+    sha512: image==
+    size: 30
+  - url: DNS-Changer-linux-amd64-3.1.0.deb
+    sha512: deb==
+    size: 20
+path: DNS-Changer-linux-x86_64-3.1.0.AppImage
+sha512: image==
+minimumSystemVersion: 5.15.0
+releaseDate: '2026-12-22T00:00:00.000Z'
+";
+
+#[test]
+fn picks_the_deb_entry_and_its_hash() {
+    let release = parse(LINUX, ".deb").unwrap();
+
+    assert_eq!(release.file, "DNS-Changer-linux-amd64-3.1.0.deb");
+    assert_eq!((release.sha512.as_str(), release.size), ("deb==", 20));
+}
+
+#[test]
+fn a_missing_extension_is_none() {
+    assert_eq!(parse(LINUX, ".rpm"), None);
 }

@@ -121,7 +121,7 @@ mod imp {
     /// Starts the installer of a newer release, if there is one. `declined` holds a version
     /// Windows refused to start, so the user is not asked about it again until a restart.
     pub fn update(declined: &mut Option<String>) -> Result<(), String> {
-        let release = update::latest(update::FEED)?;
+        let release = update::latest(update::FEED, "latest.yml", ".exe")?;
 
         let local = std::env::var_os("LOCALAPPDATA").ok_or("no local app data folder")?;
         let folder = PathBuf::from(local).join("com.dnschanger.desktop");
@@ -142,19 +142,20 @@ mod imp {
 
 #[cfg(all(target_os = "linux", not(feature = "mock")))]
 mod imp {
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
 
     use dnsc_core::error::{DnsError, StoreError};
-    use dnsc_infrastructure::JsonAppDataRepository;
+    use dnsc_core::update::offered;
     use dnsc_infrastructure::linux::appimage_service;
     use dnsc_infrastructure::linux::gateway::{LinuxDnsGateway, Paths};
+    use dnsc_infrastructure::linux::installer;
     use dnsc_infrastructure::linux::network::LinuxNetwork;
     use dnsc_infrastructure::linux::shutdown;
     use dnsc_infrastructure::linux::socket::{SOCKET_PATH, UnixChannel};
     use dnsc_infrastructure::linux::startup::{self, Startup};
     use dnsc_infrastructure::linux::tool::SystemTools;
-    use dnsc_infrastructure::protocol;
     use dnsc_infrastructure::routed::Routed;
+    use dnsc_infrastructure::{JsonAppDataRepository, protocol, update};
 
     /// Linux as the app changes it: through the root service.
     pub type System = Routed<LinuxDnsGateway<SystemTools>, LinuxNetwork, UnixChannel>;
@@ -235,8 +236,43 @@ mod imp {
         result.map_err(|error| error.to_string())
     }
 
-    pub fn update(_declined: &mut Option<String>) -> Result<(), String> {
-        Ok(())
+    /// Installs a newer release the way this copy was installed. `declined` holds a version
+    /// that was refused or is already in place, so it is not fetched again until a restart.
+    pub fn update(declined: &mut Option<String>) -> Result<(), String> {
+        let appimage = std::env::var_os("APPIMAGE").map(PathBuf::from);
+        let Some(kind) = installer::detect(appimage, Path::new(installer::PACKAGE_TYPE)) else {
+            return Ok(());
+        };
+        let Some(extension) = installer::extension(&kind) else {
+            return Ok(());
+        };
+
+        let name = if cfg!(target_arch = "aarch64") {
+            "latest-linux-arm64.yml"
+        } else {
+            "latest-linux.yml"
+        };
+        let release = update::latest(update::FEED, name, extension)?;
+
+        let cache = std::env::var_os("XDG_CACHE_HOME")
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".cache")))
+            .ok_or("HOME is not set")?;
+        let folder = cache.join("com.dnschanger.desktop");
+
+        if !offered(&release, env!("CARGO_PKG_VERSION"), update::bucket(&folder))
+            || declined.as_deref() == Some(release.version.as_str())
+        {
+            return Ok(());
+        }
+
+        let file = update::download(update::FEED, &release, &folder.join("updates"))?;
+        let result = installer::run(SystemTools, &kind, &file).map_err(|error| error.to_string());
+
+        // Either way this run is done with the version: the new one starts next time.
+        *declined = Some(release.version);
+
+        result
     }
 }
 

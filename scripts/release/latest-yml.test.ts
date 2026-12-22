@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import { latestYml } from './latest-yml.mjs'
 
+const exe = { name: 'DNS-Changer-win-x64-3.0.0.exe', bytes: Buffer.from('abc') }
+
 const installer = {
-	name: 'DNS-Changer-win-x64-3.0.0.exe',
-	bytes: Buffer.from('abc'),
+	files: [exe],
 	version: '3.0.0',
 	date: new Date('2026-12-22T00:00:00Z'),
 }
@@ -36,8 +37,22 @@ describe('latest.yml', () => {
 	})
 
 	it('refuses a name GitHub would rewrite and a bad share', () => {
-		expect(() => latestYml({ ...installer, name: 'DNS Changer.exe' })).toThrow()
+		expect(() => latestYml({ ...installer, files: [{ ...exe, name: 'DNS Changer.exe' }] })).toThrow()
 		expect(() => latestYml({ ...installer, staging: 0 })).toThrow()
 		expect(() => latestYml({ ...installer, staging: 101 })).toThrow()
+	})
+
+	it('lists every Linux package and leads with the AppImage', () => {
+		const names = ['app.AppImage', 'app.deb', 'app.rpm']
+		const yml = latestYml({
+			...installer,
+			files: names.map((name) => ({ name, bytes: Buffer.from('abc') })),
+			minimumSystemVersion: '5.15.0',
+		})
+
+		for (const name of names) expect(yml).toContain(`  - url: ${name}\n`)
+
+		expect(yml).toContain('\npath: app.AppImage\n')
+		expect(yml).toContain('\nminimumSystemVersion: 5.15.0\n')
 	})
 })
