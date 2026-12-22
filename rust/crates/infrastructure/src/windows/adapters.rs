@@ -1,4 +1,5 @@
 use std::ffi::CStr;
+use std::net::Ipv4Addr;
 
 use dnsc_core::error::DnsError;
 use dnsc_core::model::{Adapter, AdapterKind};
@@ -6,10 +7,10 @@ use windows_sys::Win32::Foundation::{ERROR_BUFFER_OVERFLOW, ERROR_NO_DATA, NO_ER
 use windows_sys::Win32::NetworkManagement::IpHelper::{
     GAA_FLAG_INCLUDE_GATEWAYS, GetAdaptersAddresses, GetIfEntry2, IF_TYPE_ETHERNET_CSMACD,
     IF_TYPE_IEEE80211, IF_TYPE_SOFTWARE_LOOPBACK, IF_TYPE_TUNNEL, IP_ADAPTER_ADDRESSES_LH,
-    MIB_IF_ROW2,
+    IP_ADAPTER_UNICAST_ADDRESS_LH, MIB_IF_ROW2,
 };
 use windows_sys::Win32::NetworkManagement::Ndis::IfOperStatusUp;
-use windows_sys::Win32::Networking::WinSock::AF_UNSPEC;
+use windows_sys::Win32::Networking::WinSock::{AF_INET, AF_UNSPEC, SOCKADDR_IN};
 
 pub(crate) fn list_adapters() -> Result<Vec<Adapter>, DnsError> {
     let mut size: u32 = 16 * 1024;
@@ -79,6 +80,8 @@ unsafe fn read_list(mut next: *const IP_ADAPTER_ADDRESSES_LH) -> Vec<Adapter> {
             up: entry.OperStatus == IfOperStatusUp,
             has_gateway: !entry.FirstGatewayAddress.is_null(),
             metric: entry.Ipv4Metric,
+            // SAFETY: the address list belongs to the same buffer.
+            ipv4: unsafe { first_ipv4(entry.FirstUnicastAddress) },
         });
     }
 
@@ -98,6 +101,27 @@ pub(super) unsafe fn wide_to_string(text: *const u16) -> String {
 
         String::from_utf16_lossy(std::slice::from_raw_parts(text, length))
     }
+}
+
+/// # Safety
+/// `next` must be null or point into a list filled by `GetAdaptersAddresses`.
+unsafe fn first_ipv4(mut next: *const IP_ADAPTER_UNICAST_ADDRESS_LH) -> Option<Ipv4Addr> {
+    // SAFETY: guaranteed by the caller.
+    while let Some(entry) = unsafe { next.as_ref() } {
+        next = entry.Next;
+
+        // SAFETY: the socket address is valid for as long as the list.
+        let address = unsafe { entry.Address.lpSockaddr.cast::<SOCKADDR_IN>().as_ref() }?;
+
+        if address.sin_family == AF_INET {
+            // SAFETY: every member of the union covers the same four bytes.
+            let bits = unsafe { address.sin_addr.S_un.S_addr };
+
+            return Some(Ipv4Addr::from(bits.to_ne_bytes()));
+        }
+    }
+
+    None
 }
 
 /// TAP VPNs and virtual switches report an Ethernet type, so only hardware counts as physical.

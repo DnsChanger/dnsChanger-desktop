@@ -75,6 +75,7 @@ fn adapter(id: &str, kind: AdapterKind, has_gateway: bool, metric: u32) -> Adapt
         up: true,
         has_gateway,
         metric,
+        ipv4: None,
     }
 }
 

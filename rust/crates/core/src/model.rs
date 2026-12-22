@@ -127,6 +127,8 @@ pub struct NewServer {
     pub primary: String,
     pub secondary: Option<String>,
     pub avatar: String,
+    pub rate: f64,
+    pub tags: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -144,4 +146,5 @@ pub struct Adapter {
     pub up: bool,
     pub has_gateway: bool,
     pub metric: u32,
+    pub ipv4: Option<Ipv4Addr>,
 }

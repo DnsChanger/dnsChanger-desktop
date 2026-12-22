@@ -11,6 +11,8 @@ fn input(primary: &str, secondary: Option<&str>) -> NewServer {
         primary: primary.into(),
         secondary: secondary.map(Into::into),
         avatar: String::new(),
+        rate: 0.0,
+        tags: Vec::new(),
     }
 }
 
@@ -80,4 +82,17 @@ fn delete_and_pin_target_one_server() {
         data.servers.iter().filter(|server| server.pinned).count(),
         1
     );
+}
+
+#[test]
+fn rating_tags_and_picture_are_kept() {
+    let mut new = input("9.9.9.9", None);
+    new.rate = 8.0;
+    new.tags = vec!["Web".into()];
+    new.avatar = "quad.png".into();
+
+    let server = add_server(&mut AppData::default(), new).unwrap();
+
+    assert_eq!((server.rate, server.avatar.as_str()), (8.0, "quad.png"));
+    assert_eq!(server.tags, ["Web"]);
 }

@@ -48,8 +48,8 @@ pub fn add_server(data: &mut AppData, new: NewServer) -> Result<Server, Validati
         doh: None,
         dot: None,
         avatar: new.avatar,
-        rate: 0.0,
-        tags: Vec::new(),
+        rate: new.rate,
+        tags: new.tags,
         pinned: false,
     };
 
